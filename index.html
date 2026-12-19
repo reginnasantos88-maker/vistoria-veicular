@@ -338,7 +338,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (() => {
-      const SUPABASE_URL = 'https://nrxjuvwxojieaxthsgdk.supabase.co';
+      const SUPABASE_URL = 'https://' + 'nrxjuvwxojieaxthsgdk' + '.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_L5jTOwVtFG0mMJj4uvRucg_bCJ5RjfH';
       const SUPABASE_BUCKET = 'vistorias';
       const NOMES_ARQUIVOS = [
@@ -926,7 +926,9 @@
           await enviarCaptura(captura);
           ui.cameraError.textContent = 'Captura enviada com sucesso.';
         } catch (erro) {
-          ui.cameraError.textContent = `Não foi possível enviar a captura. ${erro.message || 'Verifique sua conexão e tente novamente.'}`;
+          const mensagem = erro.message || 'Erro desconhecido durante o envio.';
+          const statusCode = erro.statusCode ?? erro.status ?? 'indisponível';
+          ui.cameraError.textContent = `Não foi possível enviar a captura. error.message: ${mensagem} | statusCode: ${statusCode}`;
           atualizarBotoes();
           return;
         } finally {
