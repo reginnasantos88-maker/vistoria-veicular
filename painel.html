@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f1e9">
+  <meta name="theme-color" content="#0B2545">
   <meta name="description" content="Painel de gerenciamento de autovistorias veiculares.">
   <title>Painel | Autovistoria</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,11 +17,11 @@
       --ink: #1d2925;
       --muted: #66716b;
       --line: #d9ddd4;
-      --green: #164b3b;
-      --green-deep: #10392e;
-      --lime: #d6f36a;
-      --amber: #f3bb57;
-      --red: #a9362e;
+      --green: #0B2545;
+      --green-deep: #134074;
+      --lime: #e7eef7;
+      --amber: #D90429;
+      --red: #D90429;
       --mono: "DM Mono", "Courier New", monospace;
       --sans: "DM Sans", "Segoe UI", sans-serif;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -44,7 +44,7 @@
     .page-shell { width: min(1120px, 100%); margin: 0 auto; padding: 0 16px calc(28px + var(--safe-bottom)); }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 65px; border-bottom: 1px solid #cdd2c8; }
     .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; }
-    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px 3px 9px 3px; background: var(--green); color: var(--lime); font-family: var(--mono); font-size: 13px; }
+    .brand-logo { display: block; width: min(44vw, 190px); height: 42px; object-fit: contain; object-position: left center; }
     .account-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
     .account-dot { width: 8px; height: 8px; border-radius: 50%; background: #4a9b70; box-shadow: 0 0 0 3px #4a9b7020; }
     main { padding-top: 28px; }
@@ -74,8 +74,8 @@
     .button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 800; transition: background 130ms ease, transform 130ms ease, opacity 130ms ease; }
     .button:active:not(:disabled) { transform: translateY(1px); }
     .button:disabled { cursor: not-allowed; opacity: .43; }
-    .button-dark { background: var(--green); color: white; }
-    .button-dark:hover:not(:disabled) { background: var(--green-deep); }
+    .button-dark { background: var(--red); color: white; }
+    .button-dark:hover:not(:disabled) { background: #b90020; }
     .button-whatsapp { background: #1b7b4d; color: white; }
     .button-whatsapp:hover:not(:disabled) { background: #14683f; }
     .button-light { border-color: #bdc5b9; background: var(--white); color: var(--ink); }
@@ -150,8 +150,7 @@
   <div class="page-shell">
     <header class="topbar">
       <a class="brand" href="./painel.html" aria-label="Painel de autovistorias">
-        <span class="brand-mark" aria-hidden="true">AV</span>
-        <span>Autovistoria</span>
+        <img class="brand-logo" src="./logo.png" alt="Protecar Brasil">
       </a>
       <span class="account-label"><span class="account-dot" aria-hidden="true"></span> Painel do consultor</span>
     </header>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f1e9">
+  <meta name="theme-color" content="#0B2545">
   <meta name="description" content="Faça a vistoria do seu veículo pelo celular, etapa por etapa.">
   <title>Autovistoria | Vistoria guiada</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,11 +17,11 @@
       --ink: #1d2925;
       --muted: #66716b;
       --line: #d9ddd4;
-      --green: #164b3b;
-      --green-deep: #10392e;
-      --lime: #d6f36a;
-      --amber: #f3bb57;
-      --red: #a9362e;
+      --green: #0B2545;
+      --green-deep: #134074;
+      --lime: #e7eef7;
+      --amber: #D90429;
+      --red: #D90429;
       --mono: "DM Mono", "Courier New", monospace;
       --sans: "DM Sans", "Segoe UI", sans-serif;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -46,7 +46,7 @@
     .page-shell { width: min(1120px, 100%); margin: 0 auto; padding: 0 16px calc(28px + var(--safe-bottom)); }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 65px; border-bottom: 1px solid #cdd2c8; }
     .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; }
-    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px 3px 9px 3px; background: var(--green); color: var(--lime); font-family: var(--mono); font-size: 13px; }
+    .brand-logo { display: block; width: min(44vw, 190px); height: 42px; object-fit: contain; object-position: left center; }
     .secure-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
     .secure-dot { width: 8px; height: 8px; border-radius: 50%; background: #4a9b70; box-shadow: 0 0 0 3px #4a9b7020; }
 
@@ -77,8 +77,9 @@
     .type-mark { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 5px; background: #e1e6db; color: var(--green); font-size: 11px; }
 
     .camera-column { min-width: 0; }
-    .camera-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid #202c28; border-radius: 9px; background: #17211e; isolation: isolate; }
+    .camera-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid #202c28; border-radius: 9px; background: #17211e; isolation: isolate; transition: border-color 160ms ease, border-width 160ms ease; }
     .camera-stage[data-orientation="vertical"] { width: min(100%, 440px); margin-inline: auto; aspect-ratio: 3 / 4; }
+    .camera-stage.recording-video { border: 2px solid var(--red); }
     .camera-stage video, .camera-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #camera-feed { transform: none; }
     #review-feed { z-index: 1; background: #101714; object-fit: contain; }
@@ -90,28 +91,29 @@
     .lens-mark::before, .lens-mark::after { position: absolute; content: ""; }
     .lens-mark::before { inset: 9px; border: 1px solid #d6f36a; border-radius: 50%; }
     .lens-mark::after { top: -4px; left: 18px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: #aeb8b0; }
-    .guide-frame { position: absolute; z-index: 2; inset: 8%; border: 1px dashed #eef4dfd9; border-radius: 7px; pointer-events: none; box-shadow: 0 0 0 999px #10171416; }
-    .guide-frame::before, .guide-frame::after { position: absolute; width: 15px; height: 15px; border-color: var(--lime); border-style: solid; content: ""; }
-    .guide-frame::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
-    .guide-frame::after { right: -2px; bottom: -2px; border-width: 0 2px 2px 0; }
-    .frame-label { position: absolute; z-index: 2; bottom: calc(8% + 10px); left: 50%; max-width: 85%; padding: 6px 9px; transform: translateX(-50%); border: 1px solid #ffffff3d; border-radius: 4px; background: #10251cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-align: center; white-space: nowrap; }
+    .guide-svg { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .guide-svg path, .guide-svg rect, .guide-svg circle, .guide-svg ellipse, .guide-svg line, .guide-svg polyline { fill: none; stroke: #D90429; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12 11; vector-effect: non-scaling-stroke; }
+    .guide-svg .guide-solid { stroke-dasharray: none; }
+    .guide-svg .guide-light { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 9; }
+    .camera-video-banner { position: absolute; z-index: 4; top: 0; right: 0; left: 0; padding: 10px 12px; border-bottom: 2px solid var(--red); background: #0B2545ed; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.35; text-align: center; }
+    .camera-video-banner small { display: block; margin-top: 3px; color: #f4c6ce; font-family: var(--mono); font-size: 9px; font-weight: 400; text-transform: uppercase; }
     .live-badge { position: absolute; z-index: 3; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #ffffff35; border-radius: 4px; background: #11221cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
     .live-badge::before { width: 6px; height: 6px; border-radius: 50%; background: #ff765e; content: ""; }
     .live-badge.recording::before { animation: pulse 900ms ease infinite alternate; }
     @keyframes pulse { to { opacity: .25; } }
     .timer { position: absolute; z-index: 3; top: 11px; right: 12px; padding: 5px 8px; border-radius: 4px; background: #101714c9; color: #fff; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-    .orientation-alert { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; background: #14251feF; color: #fff; text-align: center; }
-    .orientation-glyph { display: grid; width: 60px; height: 60px; place-items: center; border: 2px solid var(--lime); border-radius: 17px 7px 17px 7px; color: var(--lime); font-size: 34px; line-height: 1; }
-    .orientation-alert strong { color: var(--lime); font-size: 24px; line-height: 1.05; }
+    .orientation-alert { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; background: #0B2545ef; color: #fff; text-align: center; }
+    .orientation-glyph { display: grid; width: 60px; height: 60px; place-items: center; border: 2px solid var(--red); border-radius: 17px 7px 17px 7px; color: #fff; font-size: 34px; line-height: 1; }
+    .orientation-alert strong { color: #fff; font-size: 24px; line-height: 1.05; }
     .orientation-alert span:last-child { max-width: 265px; color: #e2e8de; font-size: 13px; line-height: 1.4; }
-    .orientation-warning { margin: 0 0 10px; padding: 13px 15px; border: 1px solid #e4ad43; border-radius: 7px; background: #fff3d4; color: #593c0a; font-size: 14px; font-weight: 800; text-align: center; }
+    .orientation-warning { margin: 0 0 10px; padding: 13px 15px; border: 1px solid var(--red); border-radius: 7px; background: #fff0f2; color: #8d1027; font-size: 14px; font-weight: 800; text-align: center; }
 
     .camera-error { min-height: 18px; margin: 9px 1px 0; color: var(--red); font-size: 12px; line-height: 1.45; }
     .quality-message { display: flex; align-items: flex-start; gap: 9px; margin-top: 11px; padding: 11px 12px; border-radius: 6px; background: #e7f2e6; color: #204b36; font-size: 12px; font-weight: 600; line-height: 1.45; }
-    .quality-message.bad { background: #fae8e3; color: #7d2c24; }
+    .quality-message.bad { background: #fff0f2; color: #8d1027; }
     .quality-symbol { display: grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: currentColor; color: white; font-size: 11px; }
-    .quality-message.bad .quality-symbol { background: #a9362e; }
+    .quality-message.bad .quality-symbol { background: var(--red); }
 
     .video-guide { margin: 12px 0 0; padding: 13px; border: 1px solid #d5dacd; border-radius: 7px; background: #fffefa; }
     .guide-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -119,8 +121,8 @@
     .guide-heading span { color: var(--muted); font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
     .guide-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
     .guide-item { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-height: 34px; padding: 5px 7px; border-radius: 4px; color: #68736c; font-size: 11px; line-height: 1.3; }
-    .guide-item.active { background: #eaf3d6; color: var(--green-deep); font-weight: 700; }
-    .guide-item.done { color: #3c7659; }
+    .guide-item.active { background: #e8eef7; color: var(--green-deep); font-weight: 700; }
+    .guide-item.done { color: var(--green); }
     .guide-num { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid #d2d8cd; border-radius: 50%; font-family: var(--mono); font-size: 9px; }
     .guide-item.active .guide-num { border-color: var(--green); background: var(--green); color: white; }
     .guide-time { font-family: var(--mono); font-size: 9px; }
@@ -131,23 +133,38 @@
     .button:disabled { cursor: not-allowed; opacity: .42; }
     .button-primary { flex: 1; background: var(--green); color: #fff; }
     .button-primary:hover:not(:disabled) { background: var(--green-deep); }
-    .button-accent { flex: 1; background: var(--lime); color: #1e3028; }
-    .button-accent:hover:not(:disabled) { background: #c9e45c; }
+    .button-accent { flex: 1; background: var(--red); color: #fff; }
+    .button-accent:hover:not(:disabled) { background: #b90020; }
     .button-secondary { border-color: #bdc5b9; background: #fffefa; color: var(--ink); }
     .button-secondary:hover:not(:disabled) { background: #f7f8f2; }
-    .button-danger { flex: 1; background: #a9362e; color: #fff; }
+    .button-danger { flex: 1; background: var(--red); color: #fff; }
     .button-mark { display: grid; width: 17px; height: 17px; place-items: center; border: 1.5px solid currentColor; border-radius: 4px; font-size: 10px; }
-    .button-mark.round { border-radius: 50%; background: currentColor; box-shadow: inset 0 0 0 4px #164b3b; }
+    .button-mark.round { border-radius: 50%; background: currentColor; box-shadow: inset 0 0 0 4px var(--red); }
     .navigation-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; padding-top: 12px; border-top: 1px solid var(--line); }
     .text-button { min-height: 38px; padding: 0 3px; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 11px; font-weight: 800; }
     .text-button:disabled { color: #87918a; cursor: default; }
     .text-button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
 
     .complete-screen { padding: 56px 10px; text-align: center; animation: rise-in 360ms ease both; }
-    .complete-mark { display: grid; width: 62px; height: 62px; margin: 0 auto 18px; place-items: center; border-radius: 20px 8px 20px 8px; background: var(--green); color: var(--lime); font-size: 30px; }
+    .complete-mark { display: grid; width: 62px; height: 62px; margin: 0 auto 18px; place-items: center; border-radius: 20px 8px 20px 8px; background: var(--green); color: #fff; font-size: 30px; }
     .complete-screen h1 { margin: 0 auto; }
     .complete-screen p { max-width: 420px; margin: 12px auto 22px; color: var(--muted); font-size: 14px; line-height: 1.55; }
     .complete-count { display: inline-block; margin-bottom: 22px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-family: var(--mono); font-size: 11px; }
+    .welcome-screen { max-width: 600px; margin: 27px auto 44px; animation: rise-in 360ms ease both; }
+    .welcome-card { overflow: hidden; border: 2px solid var(--green); border-radius: 10px; background: var(--white); box-shadow: 7px 7px 0 var(--red); }
+    .welcome-photo-wrap { height: min(62vh, 500px); min-height: 290px; overflow: hidden; background: #dce8f4; }
+    .welcome-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 24%; }
+    .welcome-card-copy { padding: 19px; text-align: center; }
+    .welcome-caption { margin: 0 0 14px; color: var(--muted); font-size: 11px; }
+    .welcome-title { margin: 0 0 7px; color: var(--green); font-size: 22px; font-weight: 800; line-height: 1.15; }
+    .welcome-description { max-width: 380px; margin: 0 auto 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .welcome-button { width: 100%; min-height: 54px; background: var(--red); color: #fff; font-size: 14px; }
+    .welcome-button:hover:not(:disabled) { background: #b90020; }
+    .welcome-error { min-height: 18px; margin: 10px 0 0; color: var(--red); font-size: 12px; }
+    .complete-consultant { display: block; width: min(100%, 280px); height: 230px; margin: 12px auto 20px; border: 1px solid var(--green); border-radius: 8px; object-fit: cover; object-position: center 20%; }
+    .complete-screen .button-accent { width: min(100%, 340px); margin: 0 auto 14px; background: #16834a; color: #fff; }
+    .complete-screen .button-accent:hover { background: #10683a; }
+    .complete-screen .button-secondary { display: block; margin: 0 auto; }
     .privacy-note { margin: 13px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
     .page-footer { margin-top: 23px; color: #78827b; font-size: 10px; text-align: center; }
 
@@ -176,8 +193,7 @@
   <div class="page-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Autovistoria">
-        <span class="brand-mark" aria-hidden="true">AV</span>
-        <span>Autovistoria</span>
+        <img class="brand-logo" src="./logo.png" alt="Protecar Brasil">
       </a>
       <span class="secure-note"><span class="secure-dot" aria-hidden="true"></span> Sessão de vistoria</span>
     </header>
@@ -194,7 +210,21 @@
     </section>
 
     <main>
-      <div id="inspection-screen">
+      <section class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+          <div class="welcome-photo-wrap">
+            <img class="welcome-photo" src="./consultor.png.jpeg" alt="Consultor Protecar Brasil" fetchpriority="high">
+          </div>
+          <div class="welcome-card-copy">
+            <p class="welcome-caption">Atendimento Exclusivo ao Associado</p>
+            <h1 class="welcome-title" id="welcome-title">Vamos começar sua vistoria?</h1>
+            <p class="welcome-description">Siga as orientações na tela e registre cada detalhe do seu veículo pelo celular.</p>
+            <button class="button welcome-button" id="begin-inspection-button" type="button">Iniciar Vistoria Agora <span aria-hidden="true">→</span></button>
+            <p class="welcome-error" id="welcome-error" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+      <div id="inspection-screen" hidden>
         <section class="progress-block" aria-label="Progresso da vistoria">
           <div class="progress-meta">
             <span class="step-count" id="step-count">Etapa 01 de 27</span>
@@ -241,8 +271,11 @@
                 <strong>Câmera ainda não ativada</strong>
                 <span>Permita o acesso à câmera para começar a vistoria.</span>
               </div>
-              <div class="guide-frame" id="guide-frame" aria-hidden="true"></div>
-              <span class="frame-label" id="frame-label">Enquadre o veículo dentro da moldura</span>
+              <svg class="guide-svg" id="guide-svg" viewBox="0 0 750 1000" preserveAspectRatio="none" aria-hidden="true"><g id="guide-drawing"></g></svg>
+              <div class="camera-video-banner" id="camera-video-banner" hidden>
+                <span id="camera-video-copy"></span>
+                <small id="camera-video-step"></small>
+              </div>
               <span class="live-badge" id="live-badge" hidden>Ao vivo</span>
               <span class="timer" id="recording-timer" hidden>00:00</span>
               <div class="orientation-alert" id="orientation-alert" role="alert" hidden>
@@ -282,6 +315,7 @@
         <h1>Todos os registros foram feitos.</h1>
         <p>As capturas desta vistoria estão prontas para a próxima etapa de envio.</p>
         <span class="complete-count" id="complete-count">27 registros preparados</span><br>
+        <img class="complete-consultant" src="./consultor.png.jpeg" alt="Consultor Protecar Brasil disponível para atendimento" loading="lazy">
         <a class="button button-accent" id="consultant-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>
           Avisar Consultor no WhatsApp <span aria-hidden="true">→</span>
         </a>
@@ -326,12 +360,14 @@
       const elemento = (id) => document.getElementById(id);
       const ui = {
         clientName: elemento('client-name'), vehiclePlate: elemento('vehicle-plate'), footerPlate: elemento('footer-plate'),
+        welcomeScreen: elemento('welcome-screen'), beginInspection: elemento('begin-inspection-button'), welcomeError: elemento('welcome-error'),
         inspectionScreen: elemento('inspection-screen'), completeScreen: elemento('complete-screen'), workArea: elemento('work-area'),
         stepCount: elemento('step-count'), progressCopy: elemento('progress-copy'), progressTrack: elemento('progress-track'), progressFill: elemento('progress-fill'),
         stepKicker: elemento('step-kicker'), stepTitle: elemento('step-title'), instruction: elemento('step-instruction'), typeMark: elemento('type-mark'), typeLabel: elemento('type-label'),
         orientationWarning: elemento('orientation-warning'), orientationAlert: elemento('orientation-alert'), orientationCopy: elemento('orientation-copy'),
         qualityMessage: elemento('quality-message'), qualityCopy: elemento('quality-copy'), cameraStage: elemento('camera-stage'), cameraFeed: elemento('camera-feed'),
-        photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'), guideFrame: elemento('guide-frame'), frameLabel: elemento('frame-label'),
+        photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'), guideSvg: elemento('guide-svg'), guideDrawing: elemento('guide-drawing'),
+        videoBanner: elemento('camera-video-banner'), videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
         liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
         guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
         startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
@@ -398,8 +434,9 @@
         ui.previous.disabled = etapaAtual === 0 || gravando || envioEmAndamento;
         ui.next.hidden = !captura || gravando;
         ui.next.disabled = !captura || !captura.valida || gravando || envioEmAndamento;
-        ui.guideFrame.hidden = !temCamera || emRevisao;
-        ui.frameLabel.hidden = !temCamera || emRevisao;
+        ui.guideSvg.hidden = !temCamera || emRevisao || etapa().id === 27;
+        ui.videoBanner.hidden = !temCamera || emRevisao || etapa().id !== 27;
+        ui.cameraStage.classList.toggle('recording-video', gravando && etapaVideo);
         ui.liveBadge.hidden = !temCamera || emRevisao;
         ui.recordingTimer.hidden = !gravando;
         ui.liveBadge.classList.toggle('recording', gravando);
@@ -409,6 +446,8 @@
       function atualizarRoteiro(segundos = 0) {
         const indiceAtivo = Math.min(Math.floor(segundos / 6), roteiroVideo.length - 1);
         ui.guideCurrentTitle.textContent = roteiroVideo[indiceAtivo].titulo;
+        ui.videoCopy.textContent = roteiroVideo[indiceAtivo].detalhe;
+        ui.videoStep.textContent = `Passo ${indiceAtivo + 1} de 4 · ${String(indiceAtivo * 6).padStart(2, '0')}–${String(indiceAtivo * 6 + 5).padStart(2, '0')} s`;
         ui.guideList.replaceChildren();
         roteiroVideo.forEach((item, indice) => {
           const linha = document.createElement('li');
@@ -426,6 +465,123 @@
           linha.append(numero, texto, tempo);
           ui.guideList.append(linha);
         });
+      }
+
+      function desenharGuia() {
+        const vertical = etapa().orientacao === 'vertical';
+        const largura = vertical ? 750 : 1000;
+        const altura = vertical ? 1000 : 750;
+        const centroX = largura / 2;
+        const centroY = altura / 2;
+        const caminho = (d, classe = '') => `<path${classe ? ` class="${classe}"` : ''} d="${d}"/>`;
+        const circulo = (cx, cy, r, classe = '') => `<circle${classe ? ` class="${classe}"` : ''} cx="${cx}" cy="${cy}" r="${r}"/>`;
+        const retangulo = (x, y, w, h, r = 10) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+        const carFrontal = (traseiro = false, aberto = false) => {
+          const w = largura * .78;
+          const h = altura * .34;
+          const x = centroX - w / 2;
+          const y = centroY - h / 2 + altura * .06;
+          const tetoY = y + h * .12;
+          const vidros = traseiro
+            ? caminho(`M ${x + w * .25} ${y + h * .22} Q ${centroX} ${y - h * .02} ${x + w * .75} ${y + h * .22} L ${x + w * .68} ${y + h * .43} L ${x + w * .32} ${y + h * .43} Z`)
+            : caminho(`M ${x + w * .25} ${y + h * .22} Q ${centroX} ${y - h * .02} ${x + w * .75} ${y + h * .22} L ${x + w * .68} ${y + h * .43} L ${x + w * .32} ${y + h * .43} Z`);
+          const capot = aberto
+            ? caminho(`M ${x + w * .16} ${y + h * .42} L ${x + w * .24} ${y - h * .03} Q ${centroX} ${y - h * .28} ${x + w * .76} ${y - h * .03} L ${x + w * .84} ${y + h * .42} Z`)
+            : '';
+          return [
+            caminho(`M ${x + w * .12} ${y + h * .55} L ${x + w * .17} ${tetoY} Q ${centroX} ${y - h * .08} ${x + w * .83} ${tetoY} L ${x + w * .88} ${y + h * .55} L ${x + w * .96} ${y + h * .72} L ${x + w * .93} ${y + h * .94} Q ${centroX} ${y + h * 1.04} ${x + w * .07} ${y + h * .94} L ${x + w * .04} ${y + h * .72} Z`),
+            vidros,
+            caminho(`M ${x + w * .07} ${y + h * .69} L ${x + w * .93} ${y + h * .69}`),
+            retangulo(x + w * .09, y + h * .73, w * .12, h * .12, 8),
+            retangulo(x + w * .79, y + h * .73, w * .12, h * .12, 8),
+            caminho(`M ${centroX - w * .1} ${y + h * .82} L ${centroX + w * .1} ${y + h * .82} L ${centroX + w * .09} ${y + h * .9} L ${centroX - w * .09} ${y + h * .9} Z`),
+            aberto ? caminho(`M ${x + w * .23} ${y + h * .45} Q ${centroX} ${y + h * .23} ${x + w * .77} ${y + h * .45} Z`) : capot,
+            aberto ? caminho(`M ${x + w * .3} ${y + h * .48} L ${x + w * .7} ${y + h * .48} L ${x + w * .67} ${y + h * .64} L ${x + w * .33} ${y + h * .64} Z`) : '',
+            aberto ? Array.from({ length: 5 }, (_, i) => caminho(`M ${x + w * (.36 + i * .07)} ${y + h * .5} L ${x + w * (.36 + i * .07)} ${y + h * .62}`, 'guide-light')).join('') : '',
+            circulo(x + w * .21, y + h * .98, h * .11), circulo(x + w * .79, y + h * .98, h * .11)
+          ].join('');
+        };
+        const carroLateral = (diagonal = false) => {
+          const y = centroY + altura * .1;
+          const w = largura * (diagonal ? .7 : .84);
+          const x = centroX - w / 2;
+          const h = altura * (diagonal ? .25 : .28);
+          if (diagonal) return [
+            caminho(`M ${x + w * .12} ${y + h * .65} L ${x + w * .25} ${y + h * .33} L ${x + w * .49} ${y + h * .1} L ${x + w * .78} ${y + h * .25} L ${x + w * .94} ${y + h * .58} L ${x + w * .86} ${y + h * .9} L ${x + w * .2} ${y + h * .9} Z`),
+            caminho(`M ${x + w * .29} ${y + h * .34} L ${x + w * .51} ${y + h * .18} L ${x + w * .72} ${y + h * .3} L ${x + w * .78} ${y + h * .53} L ${x + w * .24} ${y + h * .53} Z`),
+            circulo(x + w * .27, y + h * .86, h * .23), circulo(x + w * .78, y + h * .86, h * .23),
+            caminho(`M ${x + w * .12} ${y + h * .59} L ${x + w * .88} ${y + h * .59}`)
+          ].join('');
+          return [
+            caminho(`M ${x + w * .04} ${y + h * .62} L ${x + w * .13} ${y + h * .45} L ${x + w * .34} ${y + h * .4} L ${x + w * .47} ${y + h * .12} L ${x + w * .68} ${y + h * .12} L ${x + w * .82} ${y + h * .43} L ${x + w * .96} ${y + h * .52} L ${x + w * .98} ${y + h * .82} L ${x + w * .02} ${y + h * .82} Z`),
+            caminho(`M ${x + w * .37} ${y + h * .39} L ${x + w * .49} ${y + h * .18} L ${x + w * .65} ${y + h * .18} L ${x + w * .75} ${y + h * .4} Z`),
+            circulo(x + w * .25, y + h * .82, h * .24), circulo(x + w * .78, y + h * .82, h * .24),
+            caminho(`M ${x + w * .04} ${y + h * .6} L ${x + w * .96} ${y + h * .6}`)
+          ].join('');
+        };
+        const mirror = (lens = false, flipped = false) => {
+          const group = `<g${flipped ? ` transform="translate(${largura} 0) scale(-1 1)"` : ''}>`;
+          const cx = largura * .5, cy = altura * .5;
+          const body = lens
+            ? [retangulo(cx - largura * .22, cy - altura * .17, largura * .44, altura * .34, 60), caminho(`M ${cx - largura * .18} ${cy} Q ${cx} ${cy - altura * .16} ${cx + largura * .18} ${cy} Q ${cx} ${cy + altura * .16} ${cx - largura * .18} ${cy} Z`), caminho(`M ${cx + largura * .17} ${cy + altura * .16} L ${cx + largura * .3} ${cy + altura * .31}`)]
+            : [caminho(`M ${cx - largura * .28} ${cy + altura * .05} Q ${cx - largura * .29} ${cy - altura * .2} ${cx - largura * .06} ${cy - altura * .2} L ${cx + largura * .16} ${cy - altura * .17} Q ${cx + largura * .3} ${cy - altura * .12} ${cx + largura * .27} ${cy + altura * .02} L ${cx + largura * .12} ${cy + altura * .2} L ${cx - largura * .1} ${cy + altura * .22} Z`), caminho(`M ${cx - largura * .1} ${cy + altura * .2} L ${cx - largura * .02} ${cy + altura * .42} L ${cx + largura * .06} ${cy + altura * .42}`)];
+          return `${group}${body.join('')}</g>`;
+        };
+        const vidro = (traseiro = false, interno = false) => {
+          const w = largura * .76, h = altura * (interno ? .3 : .34), x = centroX - w / 2, y = centroY - h / 2;
+          return [
+            caminho(`M ${x} ${y + h * .84} Q ${x + w * .04} ${y + h * .1} ${x + w * .2} ${y} L ${x + w * .8} ${y} Q ${x + w * .96} ${y + h * .1} ${x + w} ${y + h * .84} Q ${centroX} ${y + h * 1.12} ${x} ${y + h * .84} Z`),
+            caminho(`M ${x + w * .08} ${y + h * .77} Q ${centroX} ${y + h * .94} ${x + w * .92} ${y + h * .77}`),
+            interno ? caminho(`M ${x + w * .14} ${y + h} L ${x + w * .86} ${y + h} L ${x + w * .92} ${y + h * 1.15} L ${x + w * .08} ${y + h * 1.15} Z`) : '',
+            traseiro ? caminho(`M ${x + w * .18} ${y + h * .13} L ${x + w * .82} ${y + h * .13}`) : ''
+          ].join('');
+        };
+
+        let desenho = '';
+        switch (etapa().id) {
+          case 1: {
+            const bodyX = largura * .22, bodyY = altura * .27;
+            desenho = [
+              circulo(bodyX, bodyY, altura * .065),
+              caminho(`M ${bodyX} ${bodyY + altura * .07} L ${bodyX} ${bodyY + altura * .4} M ${bodyX} ${bodyY + altura * .16} L ${bodyX - largura * .09} ${bodyY + altura * .28} M ${bodyX} ${bodyY + altura * .16} L ${bodyX + largura * .09} ${bodyY + altura * .28} M ${bodyX} ${bodyY + altura * .4} L ${bodyX - largura * .08} ${altura * .85} M ${bodyX} ${bodyY + altura * .4} L ${bodyX + largura * .08} ${altura * .85}`),
+              caminho(`M ${largura * .48} ${altura * .68} L ${largura * .53} ${altura * .39} Q ${largura * .75} ${altura * .27} ${largura * .96} ${altura * .39} L ${largura * .98} ${altura * .81} L ${largura * .46} ${altura * .81} Z`),
+              caminho(`M ${largura * .55} ${altura * .44} Q ${largura * .72} ${altura * .32} ${largura * .9} ${altura * .44} L ${largura * .9} ${altura * .57} L ${largura * .55} ${altura * .57} Z`),
+              retangulo(largura * .63, altura * .63, largura * .17, altura * .1, 5), circulo(largura * .54, altura * .81, altura * .07), circulo(largura * .9, altura * .81, altura * .07)
+            ].join('');
+            break;
+          }
+          case 2: desenho = carFrontal(false); break;
+          case 3: desenho = carFrontal(true); break;
+          case 4: case 5: desenho = carroLateral(); break;
+          case 6: case 7: case 8: case 9: desenho = carroLateral(true); break;
+          case 10: desenho = mirror(false, false); break;
+          case 11: desenho = mirror(false, true); break;
+          case 12: desenho = mirror(true, false); break;
+          case 13: desenho = mirror(true, true); break;
+          case 14: desenho = vidro(false, false); break;
+          case 15: desenho = vidro(true, false); break;
+          case 16: desenho = vidro(false, true) + caminho(`M ${largura * .14} ${altura * .78} Q ${centroX} ${altura * .68} ${largura * .86} ${altura * .78} L ${largura * .82} ${altura * .88} L ${largura * .18} ${altura * .88} Z`); break;
+          case 17: desenho = vidro(true, true); break;
+          case 18: desenho = retangulo(centroX - largura * .3, centroY - altura * .18, largura * .6, altura * .36, 18) + retangulo(centroX - largura * .22, centroY - altura * .08, largura * .44, altura * .16, 8) + caminho(`M ${centroX - largura * .16} ${centroY} L ${centroX - largura * .08} ${centroY} M ${centroX} ${centroY} L ${centroX + largura * .08} ${centroY} M ${centroX + largura * .16} ${centroY} L ${centroX + largura * .2} ${centroY}`); break;
+          case 19: desenho = retangulo(centroX - largura * .2, altura * .2, largura * .4, altura * .58, 38) + caminho(`M ${centroX - largura * .1} ${altura * .31} L ${centroX + largura * .1} ${altura * .31} M ${centroX - largura * .1} ${altura * .43} L ${centroX + largura * .1} ${altura * .43} M ${centroX} ${altura * .52} L ${centroX} ${altura * .66} Q ${centroX + largura * .11} ${altura * .75} ${centroX + largura * .17} ${altura * .66}`) + circulo(centroX + largura * .17, altura * .66, largura * .045); break;
+          case 20: desenho = retangulo(centroX - largura * .35, centroY - altura * .28, largura * .7, altura * .56, 20) + circulo(centroX, centroY, Math.min(largura, altura) * .22) + circulo(centroX, centroY, Math.min(largura, altura) * .12); break;
+          case 21: desenho = retangulo(centroX - largura * .4, centroY - altura * .13, largura * .8, altura * .26, 8) + caminho(`M ${centroX - largura * .3} ${centroY} L ${centroX - largura * .23} ${centroY} M ${centroX - largura * .16} ${centroY} L ${centroX - largura * .09} ${centroY} M ${centroX - largura * .02} ${centroY} L ${centroX + largura * .05} ${centroY} M ${centroX + largura * .12} ${centroY} L ${centroX + largura * .19} ${centroY} M ${centroX + largura * .26} ${centroY} L ${centroX + largura * .33} ${centroY}`, 'guide-light'); break;
+          case 22: case 23: {
+            const lado = etapa().id === 22 ? -1 : 1;
+            const x = centroX + lado * largura * .27;
+            desenho = caminho(`M ${x - largura * .12} ${centroY - altura * .23} Q ${x + lado * largura * .05} ${centroY - altura * .23} ${x + lado * largura * .1} ${centroY - altura * .1} L ${x + lado * largura * .12} ${centroY + altura * .19} Q ${x} ${centroY + altura * .26} ${x - lado * largura * .12} ${centroY + altura * .16} Z`) + retangulo(x - lado * largura * .16, centroY + altura * .28, largura * .22, altura * .14, 7) + caminho(`M ${x - lado * largura * .15} ${centroY + altura * .46} L ${x + lado * largura * .1} ${centroY + altura * .46}`);
+            break;
+          }
+          case 24: case 25: {
+            const lado = etapa().id === 24 ? 1 : -1;
+            desenho = carFrontal(false, true) + `<g transform="translate(${centroX} ${centroY}) scale(${lado} 1) translate(${-centroX} ${-centroY})">${retangulo(centroX + largura * .22, centroY + altura * .06, largura * .18, altura * .14, 16)}${caminho(`M ${centroX + largura * .22} ${centroY + altura * .28} L ${centroX + largura * .45} ${centroY + altura * .28}`)}</g>`;
+            break;
+          }
+          case 26: desenho = carFrontal(false, true); break;
+          default: desenho = '';
+        }
+        ui.guideSvg.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+        ui.guideDrawing.innerHTML = desenho;
       }
 
       function exibirCaptura(captura) {
@@ -486,6 +642,7 @@
         ui.cameraEmpty.querySelector('span').textContent = streamAtual
           ? 'Posicione o veículo dentro da moldura tracejada.'
           : 'Permita o acesso à câmera para começar a vistoria.';
+        desenharGuia();
         atualizarRoteiro(0);
         if (capturaAtual()) exibirCaptura(capturaAtual());
         else {
@@ -725,6 +882,19 @@
       }
 
       ui.startCamera.addEventListener('click', ativarCamera);
+      ui.beginInspection.addEventListener('click', async () => {
+        ui.beginInspection.disabled = true;
+        ui.welcomeError.textContent = '';
+        await ativarCamera();
+        if (streamAtual) {
+          ui.welcomeScreen.hidden = true;
+          ui.inspectionScreen.hidden = false;
+          renderizarEtapa();
+        } else {
+          ui.welcomeError.textContent = ui.cameraError.textContent;
+        }
+        ui.beginInspection.disabled = false;
+      });
       ui.capture.addEventListener('click', capturarFoto);
       ui.startRecording.addEventListener('click', iniciarGravacao);
       ui.stopRecording.addEventListener('click', encerrarGravacao);
