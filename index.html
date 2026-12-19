@@ -71,15 +71,22 @@
     .step-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--green); font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; }
     .step-kicker::before { width: 18px; height: 2px; background: var(--amber); content: ""; }
     h1 { max-width: 670px; margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: 800; line-height: 1.08; }
-    .instruction { position: relative; margin: 14px 0 16px; padding: 13px 14px 13px 17px; border-left: 4px solid var(--amber); background: #fffefa; font-size: 14px; font-weight: 600; line-height: 1.5; }
-    .instruction::after { position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 13px solid var(--paper); border-left: 13px solid transparent; content: ""; }
+    .instruction-card { display: flex; width: min(100%, 440px); align-items: center; justify-content: space-between; gap: 14px; margin: 0 auto 12px; padding: 13px; border-left: 3px solid var(--amber); border-radius: 6px; background: #fffefa; }
+    .instruction { min-width: 0; flex: 1; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; }
+    .model-example { display: grid; flex: 0 0 130px; justify-items: center; gap: 5px; width: 130px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: zoom-in; }
+    .model-example img { display: block; width: 130px; height: 92px; border-radius: 7px; background: #e7e8df; object-fit: contain; }
+    .model-example span { font-size: 10px; line-height: 1.2; }
+    .model-dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; border-radius: 0; background: #101714; }
+    @supports (height: 100dvh) { .model-dialog { height: 100dvh; } }
+    .model-dialog::backdrop { background: #07100edb; }
+    .model-dialog form { display: flex; justify-content: end; margin-bottom: 8px; }
+    .model-dialog img { display: block; max-width: 100%; max-height: calc(100vh - 60px); margin: 0 auto; object-fit: contain; }
     .capture-type { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 700; }
     .type-mark { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 5px; background: #e1e6db; color: var(--green); font-size: 11px; }
 
     .camera-column { min-width: 0; }
-    .camera-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid #202c28; border-radius: 9px; background: #17211e; isolation: isolate; transition: border-color 160ms ease, border-width 160ms ease; }
+    .camera-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid #202c28; border-radius: 9px; background: #17211e; isolation: isolate; }
     .camera-stage[data-orientation="vertical"] { width: min(100%, 440px); margin-inline: auto; aspect-ratio: 3 / 4; }
-    .camera-stage.recording-video { border: 2px solid var(--red); }
     .camera-stage video, .camera-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #camera-feed { transform: none; }
     #camera-feed[data-facing-mode="user"] { transform: scaleX(-1); }
@@ -92,25 +99,8 @@
     .lens-mark::before, .lens-mark::after { position: absolute; content: ""; }
     .lens-mark::before { inset: 9px; border: 1px solid #d6f36a; border-radius: 50%; }
     .lens-mark::after { top: -4px; left: 18px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: #aeb8b0; }
-    .guide-svg { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .guide-svg path, .guide-svg rect, .guide-svg circle, .guide-svg ellipse, .guide-svg line, .guide-svg polyline { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12 11; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 2px #0009); }
-    .guide-svg .guide-solid { stroke-dasharray: none; }
-    .guide-svg .guide-light { stroke: #FFFFFF; stroke-width: 1.5; stroke-dasharray: 7 9; }
-    .camera-switch { position: absolute; z-index: 6; top: 10px; right: 10px; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #ffffff55; border-radius: 4px; background: #101714a8; color: #fff; cursor: pointer; font-size: 10px; font-weight: 700; }
-    .camera-switch:hover:not(:disabled) { background: #101714e8; }
-    .camera-switch:disabled { cursor: not-allowed; opacity: .55; }
-    .camera-video-banner { position: absolute; z-index: 4; top: 0; right: 0; left: 0; padding: 10px 12px; border-bottom: 2px solid var(--red); background: #0B2545ed; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.35; text-align: center; }
-    .camera-video-banner small { display: block; margin-top: 3px; color: #f4c6ce; font-family: var(--mono); font-size: 9px; font-weight: 400; text-transform: uppercase; }
-    .live-badge { position: absolute; z-index: 3; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #ffffff35; border-radius: 4px; background: #11221cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
-    .live-badge::before { width: 6px; height: 6px; border-radius: 50%; background: #ff765e; content: ""; }
-    .live-badge.recording::before { animation: pulse 900ms ease infinite alternate; }
-    @keyframes pulse { to { opacity: .25; } }
-    .timer { position: absolute; z-index: 3; top: 11px; right: 12px; padding: 5px 8px; border-radius: 4px; background: #101714c9; color: #fff; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-
-    .orientation-alert { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; background: #0B2545ef; color: #fff; text-align: center; }
-    .orientation-glyph { display: grid; width: 60px; height: 60px; place-items: center; border: 2px solid var(--red); border-radius: 17px 7px 17px 7px; color: #fff; font-size: 34px; line-height: 1; }
-    .orientation-alert strong { color: #fff; font-size: 24px; line-height: 1.05; }
-    .orientation-alert span:last-child { max-width: 265px; color: #e2e8de; font-size: 13px; line-height: 1.4; }
+    .camera-switch { min-height: 42px; padding-inline: 12px; }
+    .timer { display: inline-flex; align-items: center; padding: 0 8px; color: var(--muted); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
     .orientation-warning { margin: 0 0 10px; padding: 13px 15px; border: 1px solid var(--red); border-radius: 7px; background: #fff0f2; color: #8d1027; font-size: 14px; font-weight: 800; text-align: center; }
 
     .camera-error { min-height: 18px; margin: 9px 1px 0; color: var(--red); font-size: 12px; line-height: 1.45; }
@@ -123,6 +113,8 @@
     .guide-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .guide-heading strong { font-size: 12px; }
     .guide-heading span { color: var(--muted); font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
+    .video-guide p { margin: 0 0 5px; font-size: 12px; font-weight: 600; line-height: 1.4; }
+    .video-guide > .guide-time { display: block; margin-bottom: 10px; }
     .guide-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
     .guide-item { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-height: 34px; padding: 5px 7px; border-radius: 4px; color: #68736c; font-size: 11px; line-height: 1.3; }
     .guide-item.active { background: #e8eef7; color: var(--green-deep); font-weight: 700; }
@@ -243,7 +235,6 @@
           <section class="step-panel" aria-labelledby="step-title">
             <p class="step-kicker" id="step-kicker">Registro fotográfico</p>
             <h1 id="step-title">Carregando etapa</h1>
-            <p class="instruction" id="step-instruction"></p>
             <p class="capture-type"><span class="type-mark" id="type-mark" aria-hidden="true">F</span><span id="type-label">Foto</span></p>
 
             <div id="orientation-warning" class="orientation-warning" role="alert" hidden></div>
@@ -256,6 +247,8 @@
                 <strong id="guide-current-title">Roteiro da gravação</strong>
                 <span>6 segundos por etapa</span>
               </div>
+              <p id="camera-video-copy"></p>
+              <span class="guide-time" id="camera-video-step"></span>
               <ol class="guide-list" id="guide-list"></ol>
             </div>
 
@@ -266,6 +259,13 @@
           </section>
 
           <section class="camera-column" aria-label="Câmera e captura">
+            <div class="instruction-card">
+              <p class="instruction" id="step-instruction"></p>
+              <button class="model-example" id="model-open-button" type="button" aria-label="Ampliar foto de exemplo" hidden>
+                <img id="model-image" alt="Exemplo de enquadramento para esta etapa">
+                <span>Exemplo</span>
+              </button>
+            </div>
             <div class="camera-stage" id="camera-stage" data-orientation="vertical">
               <video id="camera-feed" autoplay muted playsinline aria-label="Imagem ao vivo da câmera traseira"></video>
               <img id="photo-preview" alt="Prévia da foto capturada" hidden>
@@ -275,25 +275,14 @@
                 <strong>Câmera ainda não ativada</strong>
                 <span>Permita o acesso à câmera para começar a vistoria.</span>
               </div>
-              <svg class="guide-svg" id="guide-svg" viewBox="0 0 750 1000" preserveAspectRatio="none" aria-hidden="true"><g id="guide-drawing"></g></svg>
-              <div class="camera-video-banner" id="camera-video-banner" hidden>
-                <span id="camera-video-copy"></span>
-                <small id="camera-video-step"></small>
-              </div>
-              <button class="camera-switch" id="camera-switch-button" type="button" title="Alternar entre câmera frontal e traseira" aria-label="Virar Câmera">
-                <span aria-hidden="true">↻</span> Virar Câmera
-              </button>
-              <span class="live-badge" id="live-badge" hidden>Ao vivo</span>
-              <span class="timer" id="recording-timer" hidden>00:00</span>
-              <div class="orientation-alert" id="orientation-alert" role="alert" hidden>
-                <span class="orientation-glyph" aria-hidden="true">↻</span>
-                <strong>Gire o celular</strong>
-                <span id="orientation-copy">Use a posição indicada para esta etapa.</span>
-              </div>
             </div>
             <p class="camera-error" id="camera-error" role="status" aria-live="polite"></p>
 
             <div class="control-row" id="camera-controls">
+              <button class="button button-secondary camera-switch" id="camera-switch-button" type="button" title="Alternar entre câmera frontal e traseira" aria-label="Virar Câmera">
+                <span aria-hidden="true">↻</span> Virar Câmera
+              </button>
+              <span class="timer" id="recording-timer" hidden>00:00</span>
               <button class="button button-primary" id="start-camera-button" type="button">
                 <span class="button-mark" aria-hidden="true">◉</span> Ativar câmera
               </button>
@@ -331,6 +320,10 @@
         <button class="button button-secondary" id="review-button" type="button">Revisar última etapa</button>
       </section>
     </main>
+    <dialog class="model-dialog" id="model-dialog" aria-label="Foto de exemplo ampliada">
+      <form method="dialog"><button class="button button-secondary" type="submit">Fechar</button></form>
+      <img id="model-full-image" alt="Foto de exemplo ampliada">
+    </dialog>
     <footer class="page-footer">Autovistoria guiada · <span id="footer-plate"></span></footer>
   </div>
 
@@ -373,11 +366,12 @@
         inspectionScreen: elemento('inspection-screen'), completeScreen: elemento('complete-screen'), workArea: elemento('work-area'),
         stepCount: elemento('step-count'), progressCopy: elemento('progress-copy'), progressTrack: elemento('progress-track'), progressFill: elemento('progress-fill'),
         stepKicker: elemento('step-kicker'), stepTitle: elemento('step-title'), instruction: elemento('step-instruction'), typeMark: elemento('type-mark'), typeLabel: elemento('type-label'),
-        orientationWarning: elemento('orientation-warning'), orientationAlert: elemento('orientation-alert'), orientationCopy: elemento('orientation-copy'),
+        orientationWarning: elemento('orientation-warning'),
         qualityMessage: elemento('quality-message'), qualityCopy: elemento('quality-copy'), cameraStage: elemento('camera-stage'), cameraFeed: elemento('camera-feed'),
-        photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'), guideSvg: elemento('guide-svg'), guideDrawing: elemento('guide-drawing'),
-        videoBanner: elemento('camera-video-banner'), videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
-        liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
+        photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'),
+        videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
+        recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
+        modelOpen: elemento('model-open-button'), modelImage: elemento('model-image'), modelDialog: elemento('model-dialog'), modelFullImage: elemento('model-full-image'),
         guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
         galleryButton: elemento('gallery-button'), galleryInput: elemento('gallery-input'),
         startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
@@ -396,6 +390,7 @@
       let instanteInicio = 0;
       let orientacaoCorreta = false;
       let envioEmAndamento = false;
+      let solicitacaoModelo = 0;
 
       ui.clientName.textContent = vistoria.cliente || 'Cliente não informado';
       ui.vehiclePlate.textContent = vistoria.placa || 'Não informada';
@@ -419,11 +414,8 @@
       function atualizarOrientacao() {
         const esperada = etapa().orientacao;
         orientacaoCorreta = medirOrientacao() === esperada;
-        const nomeOrientacao = esperada === 'vertical' ? 'vertical (retrato)' : 'horizontal (paisagem)';
         ui.cameraStage.dataset.orientation = esperada;
-        ui.orientationAlert.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
         ui.orientationWarning.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
-        ui.orientationCopy.textContent = `Esta etapa precisa ser feita na posição ${nomeOrientacao}. Gire o aparelho para continuar.`;
         ui.orientationWarning.textContent = `Gire o celular para ${esperada === 'vertical' ? 'a posição vertical' : 'a posição horizontal'} para liberar a captura.`;
         atualizarBotoes();
       }
@@ -449,15 +441,9 @@
         ui.previous.disabled = etapaAtual === 0 || gravando || envioEmAndamento;
         ui.next.hidden = !captura || gravando;
         ui.next.disabled = !captura || !captura.valida || gravando || envioEmAndamento;
-        ui.guideSvg.hidden = !temCamera || emRevisao || etapa().id === 1 || etapa().id === 27;
-        ui.videoBanner.hidden = !temCamera || emRevisao || etapa().id !== 27;
-        ui.cameraStage.classList.toggle('recording-video', gravando && etapaVideo);
         ui.cameraSwitch.disabled = gravando;
         ui.cameraSwitch.setAttribute('aria-label', modoCameraAtual === 'user' ? 'Virar para a câmera traseira' : 'Virar para a câmera frontal');
-        ui.liveBadge.hidden = !temCamera || emRevisao;
         ui.recordingTimer.hidden = !gravando;
-        ui.liveBadge.classList.toggle('recording', gravando);
-        ui.liveBadge.textContent = gravando ? 'Gravando' : 'Ao vivo';
       }
 
       function atualizarRoteiro(segundos = 0) {
@@ -482,112 +468,6 @@
           linha.append(numero, texto, tempo);
           ui.guideList.append(linha);
         });
-      }
-
-      function desenharGuia() {
-        const vertical = etapa().orientacao === 'vertical';
-        const largura = vertical ? 750 : 1000;
-        const altura = vertical ? 1000 : 750;
-        const centroX = largura / 2;
-        const centroY = altura / 2;
-        const caminho = (d, classe = '') => `<path${classe ? ` class="${classe}"` : ''} d="${d}"/>`;
-        const circulo = (cx, cy, r, classe = '') => `<circle${classe ? ` class="${classe}"` : ''} cx="${cx}" cy="${cy}" r="${r}"/>`;
-        const retangulo = (x, y, w, h, r = 10) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
-        const carFrontal = (traseiro = false, aberto = false) => {
-          const w = largura * .78;
-          const h = altura * .34;
-          const x = centroX - w / 2;
-          const y = centroY - h / 2 + altura * .06;
-          const tetoY = y + h * .12;
-          const vidros = traseiro
-            ? caminho(`M ${x + w * .25} ${y + h * .22} Q ${centroX} ${y - h * .02} ${x + w * .75} ${y + h * .22} L ${x + w * .68} ${y + h * .43} L ${x + w * .32} ${y + h * .43} Z`)
-            : caminho(`M ${x + w * .25} ${y + h * .22} Q ${centroX} ${y - h * .02} ${x + w * .75} ${y + h * .22} L ${x + w * .68} ${y + h * .43} L ${x + w * .32} ${y + h * .43} Z`);
-          const capot = aberto
-            ? caminho(`M ${x + w * .16} ${y + h * .42} L ${x + w * .24} ${y - h * .03} Q ${centroX} ${y - h * .28} ${x + w * .76} ${y - h * .03} L ${x + w * .84} ${y + h * .42} Z`)
-            : '';
-          return [
-            caminho(`M ${x + w * .12} ${y + h * .55} L ${x + w * .17} ${tetoY} Q ${centroX} ${y - h * .08} ${x + w * .83} ${tetoY} L ${x + w * .88} ${y + h * .55} L ${x + w * .96} ${y + h * .72} L ${x + w * .93} ${y + h * .94} Q ${centroX} ${y + h * 1.04} ${x + w * .07} ${y + h * .94} L ${x + w * .04} ${y + h * .72} Z`),
-            vidros,
-            caminho(`M ${x + w * .07} ${y + h * .69} L ${x + w * .93} ${y + h * .69}`),
-            retangulo(x + w * .09, y + h * .73, w * .12, h * .12, 8),
-            retangulo(x + w * .79, y + h * .73, w * .12, h * .12, 8),
-            caminho(`M ${centroX - w * .1} ${y + h * .82} L ${centroX + w * .1} ${y + h * .82} L ${centroX + w * .09} ${y + h * .9} L ${centroX - w * .09} ${y + h * .9} Z`),
-            aberto ? caminho(`M ${x + w * .23} ${y + h * .45} Q ${centroX} ${y + h * .23} ${x + w * .77} ${y + h * .45} Z`) : capot,
-            aberto ? caminho(`M ${x + w * .3} ${y + h * .48} L ${x + w * .7} ${y + h * .48} L ${x + w * .67} ${y + h * .64} L ${x + w * .33} ${y + h * .64} Z`) : '',
-            aberto ? Array.from({ length: 5 }, (_, i) => caminho(`M ${x + w * (.36 + i * .07)} ${y + h * .5} L ${x + w * (.36 + i * .07)} ${y + h * .62}`, 'guide-light')).join('') : '',
-            circulo(x + w * .21, y + h * .98, h * .11), circulo(x + w * .79, y + h * .98, h * .11)
-          ].join('');
-        };
-        const carroLateral = (diagonal = false) => {
-          const y = centroY + altura * .1;
-          const w = largura * (diagonal ? .7 : .84);
-          const x = centroX - w / 2;
-          const h = altura * (diagonal ? .25 : .28);
-          if (diagonal) return [
-            caminho(`M ${x + w * .12} ${y + h * .65} L ${x + w * .25} ${y + h * .33} L ${x + w * .49} ${y + h * .1} L ${x + w * .78} ${y + h * .25} L ${x + w * .94} ${y + h * .58} L ${x + w * .86} ${y + h * .9} L ${x + w * .2} ${y + h * .9} Z`),
-            caminho(`M ${x + w * .29} ${y + h * .34} L ${x + w * .51} ${y + h * .18} L ${x + w * .72} ${y + h * .3} L ${x + w * .78} ${y + h * .53} L ${x + w * .24} ${y + h * .53} Z`),
-            circulo(x + w * .27, y + h * .86, h * .23), circulo(x + w * .78, y + h * .86, h * .23),
-            caminho(`M ${x + w * .12} ${y + h * .59} L ${x + w * .88} ${y + h * .59}`)
-          ].join('');
-          return [
-            caminho(`M ${x + w * .04} ${y + h * .62} L ${x + w * .13} ${y + h * .45} L ${x + w * .34} ${y + h * .4} L ${x + w * .47} ${y + h * .12} L ${x + w * .68} ${y + h * .12} L ${x + w * .82} ${y + h * .43} L ${x + w * .96} ${y + h * .52} L ${x + w * .98} ${y + h * .82} L ${x + w * .02} ${y + h * .82} Z`),
-            caminho(`M ${x + w * .37} ${y + h * .39} L ${x + w * .49} ${y + h * .18} L ${x + w * .65} ${y + h * .18} L ${x + w * .75} ${y + h * .4} Z`),
-            circulo(x + w * .25, y + h * .82, h * .24), circulo(x + w * .78, y + h * .82, h * .24),
-            caminho(`M ${x + w * .04} ${y + h * .6} L ${x + w * .96} ${y + h * .6}`)
-          ].join('');
-        };
-        const mirror = (lens = false, flipped = false) => {
-          const group = `<g${flipped ? ` transform="translate(${largura} 0) scale(-1 1)"` : ''}>`;
-          const cx = largura * .5, cy = altura * .5;
-          const body = lens
-            ? [retangulo(cx - largura * .22, cy - altura * .17, largura * .44, altura * .34, 60), caminho(`M ${cx - largura * .18} ${cy} Q ${cx} ${cy - altura * .16} ${cx + largura * .18} ${cy} Q ${cx} ${cy + altura * .16} ${cx - largura * .18} ${cy} Z`), caminho(`M ${cx + largura * .17} ${cy + altura * .16} L ${cx + largura * .3} ${cy + altura * .31}`)]
-            : [caminho(`M ${cx - largura * .28} ${cy + altura * .05} Q ${cx - largura * .29} ${cy - altura * .2} ${cx - largura * .06} ${cy - altura * .2} L ${cx + largura * .16} ${cy - altura * .17} Q ${cx + largura * .3} ${cy - altura * .12} ${cx + largura * .27} ${cy + altura * .02} L ${cx + largura * .12} ${cy + altura * .2} L ${cx - largura * .1} ${cy + altura * .22} Z`), caminho(`M ${cx - largura * .1} ${cy + altura * .2} L ${cx - largura * .02} ${cy + altura * .42} L ${cx + largura * .06} ${cy + altura * .42}`)];
-          return `${group}${body.join('')}</g>`;
-        };
-        const vidro = (traseiro = false, interno = false) => {
-          const w = largura * .76, h = altura * (interno ? .3 : .34), x = centroX - w / 2, y = centroY - h / 2;
-          return [
-            caminho(`M ${x} ${y + h * .84} Q ${x + w * .04} ${y + h * .1} ${x + w * .2} ${y} L ${x + w * .8} ${y} Q ${x + w * .96} ${y + h * .1} ${x + w} ${y + h * .84} Q ${centroX} ${y + h * 1.12} ${x} ${y + h * .84} Z`),
-            caminho(`M ${x + w * .08} ${y + h * .77} Q ${centroX} ${y + h * .94} ${x + w * .92} ${y + h * .77}`),
-            interno ? caminho(`M ${x + w * .14} ${y + h} L ${x + w * .86} ${y + h} L ${x + w * .92} ${y + h * 1.15} L ${x + w * .08} ${y + h * 1.15} Z`) : '',
-            traseiro ? caminho(`M ${x + w * .18} ${y + h * .13} L ${x + w * .82} ${y + h * .13}`) : ''
-          ].join('');
-        };
-
-        let desenho = '';
-        switch (etapa().id) {
-          case 2: desenho = carFrontal(false); break;
-          case 3: desenho = carFrontal(true); break;
-          case 4: case 5: desenho = carroLateral(); break;
-          case 6: case 7: case 8: case 9: desenho = carroLateral(true); break;
-          case 10: desenho = mirror(false, false); break;
-          case 11: desenho = mirror(false, true); break;
-          case 12: desenho = mirror(true, false); break;
-          case 13: desenho = mirror(true, true); break;
-          case 14: desenho = vidro(false, false); break;
-          case 15: desenho = vidro(true, false); break;
-          case 16: desenho = vidro(false, true) + caminho(`M ${largura * .14} ${altura * .78} Q ${centroX} ${altura * .68} ${largura * .86} ${altura * .78} L ${largura * .82} ${altura * .88} L ${largura * .18} ${altura * .88} Z`); break;
-          case 17: desenho = vidro(true, true); break;
-          case 18: desenho = retangulo(centroX - largura * .3, centroY - altura * .18, largura * .6, altura * .36, 18) + retangulo(centroX - largura * .22, centroY - altura * .08, largura * .44, altura * .16, 8) + caminho(`M ${centroX - largura * .16} ${centroY} L ${centroX - largura * .08} ${centroY} M ${centroX} ${centroY} L ${centroX + largura * .08} ${centroY} M ${centroX + largura * .16} ${centroY} L ${centroX + largura * .2} ${centroY}`); break;
-          case 19: desenho = retangulo(centroX - largura * .2, altura * .2, largura * .4, altura * .58, 38) + caminho(`M ${centroX - largura * .1} ${altura * .31} L ${centroX + largura * .1} ${altura * .31} M ${centroX - largura * .1} ${altura * .43} L ${centroX + largura * .1} ${altura * .43} M ${centroX} ${altura * .52} L ${centroX} ${altura * .66} Q ${centroX + largura * .11} ${altura * .75} ${centroX + largura * .17} ${altura * .66}`) + circulo(centroX + largura * .17, altura * .66, largura * .045); break;
-          case 20: desenho = retangulo(centroX - largura * .35, centroY - altura * .28, largura * .7, altura * .56, 20) + circulo(centroX, centroY, Math.min(largura, altura) * .22) + circulo(centroX, centroY, Math.min(largura, altura) * .12); break;
-          case 21: desenho = retangulo(centroX - largura * .4, centroY - altura * .13, largura * .8, altura * .26, 8) + caminho(`M ${centroX - largura * .3} ${centroY} L ${centroX - largura * .23} ${centroY} M ${centroX - largura * .16} ${centroY} L ${centroX - largura * .09} ${centroY} M ${centroX - largura * .02} ${centroY} L ${centroX + largura * .05} ${centroY} M ${centroX + largura * .12} ${centroY} L ${centroX + largura * .19} ${centroY} M ${centroX + largura * .26} ${centroY} L ${centroX + largura * .33} ${centroY}`, 'guide-light'); break;
-          case 22: case 23: {
-            const lado = etapa().id === 22 ? -1 : 1;
-            const x = centroX + lado * largura * .27;
-            desenho = caminho(`M ${x - largura * .12} ${centroY - altura * .23} Q ${x + lado * largura * .05} ${centroY - altura * .23} ${x + lado * largura * .1} ${centroY - altura * .1} L ${x + lado * largura * .12} ${centroY + altura * .19} Q ${x} ${centroY + altura * .26} ${x - lado * largura * .12} ${centroY + altura * .16} Z`) + retangulo(x - lado * largura * .16, centroY + altura * .28, largura * .22, altura * .14, 7) + caminho(`M ${x - lado * largura * .15} ${centroY + altura * .46} L ${x + lado * largura * .1} ${centroY + altura * .46}`);
-            break;
-          }
-          case 24: case 25: {
-            const lado = etapa().id === 24 ? 1 : -1;
-            desenho = carFrontal(false, true) + `<g transform="translate(${centroX} ${centroY}) scale(${lado} 1) translate(${-centroX} ${-centroY})">${retangulo(centroX + largura * .22, centroY + altura * .06, largura * .18, altura * .14, 16)}${caminho(`M ${centroX + largura * .22} ${centroY + altura * .28} L ${centroX + largura * .45} ${centroY + altura * .28}`)}</g>`;
-            break;
-          }
-          case 26: desenho = carFrontal(false, true); break;
-          default: desenho = '';
-        }
-        ui.guideSvg.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
-        ui.guideDrawing.innerHTML = desenho;
       }
 
       function exibirCaptura(captura) {
@@ -639,6 +519,7 @@
         ui.stepKicker.textContent = atual.tipo === 'video' ? 'Registro em vídeo' : 'Registro fotográfico';
         ui.stepTitle.textContent = atual.titulo;
         ui.instruction.textContent = atual.instrucao;
+        carregarModelo(atual.id);
         ui.typeMark.textContent = atual.tipo === 'video' ? 'V' : 'F';
         ui.typeLabel.textContent = atual.tipo === 'video' ? 'Vídeo' : 'Foto';
         ui.videoGuide.hidden = atual.tipo !== 'video';
@@ -646,9 +527,8 @@
         ui.cameraError.textContent = '';
         ui.cameraEmpty.querySelector('strong').textContent = streamAtual ? 'Câmera pronta' : 'Câmera ainda não ativada';
         ui.cameraEmpty.querySelector('span').textContent = streamAtual
-          ? 'Posicione o veículo dentro da moldura tracejada.'
+          ? 'Enquadre o veículo na imagem da câmera.'
           : 'Permita o acesso à câmera para começar a vistoria.';
-        desenharGuia();
         atualizarRoteiro(0);
         if (streamAtual && modoCameraAtual !== modoCameraDaEtapa()) void ativarCamera(modoCameraDaEtapa());
         else if (!streamAtual) modoCameraAtual = modoCameraDaEtapa();
@@ -762,6 +642,30 @@
           valida: motivos.length === 0,
           motivo: motivos.length ? motivos.join(' ') : 'Imagem capturada.'
         };
+      }
+
+      function carregarModelo(etapaId) {
+        const token = ++solicitacaoModelo;
+        ui.modelOpen.hidden = true;
+        if (etapaId < 1 || etapaId > 26) {
+          ui.modelImage.removeAttribute('src');
+          return;
+        }
+        const extensoes = ['jpeg', 'jpg', 'png'];
+        let indiceExtensao = 0;
+        ui.modelImage.onload = () => {
+          if (token === solicitacaoModelo) ui.modelOpen.hidden = false;
+        };
+        ui.modelImage.onerror = () => {
+          if (token !== solicitacaoModelo) return;
+          indiceExtensao += 1;
+          if (indiceExtensao < extensoes.length) {
+            ui.modelImage.src = `./modelos/${etapaId}.${extensoes[indiceExtensao]}`;
+          } else {
+            ui.modelImage.removeAttribute('src');
+          }
+        };
+        ui.modelImage.src = `./modelos/${etapaId}.${extensoes[indiceExtensao]}`;
       }
 
       async function selecionarArquivoGaleria(arquivo) {
@@ -960,6 +864,15 @@
 
       ui.startCamera.addEventListener('click', ativarCamera);
       ui.cameraSwitch.addEventListener('click', virarCamera);
+      ui.modelOpen.addEventListener('click', () => {
+        if (ui.modelImage.src && !ui.modelDialog.open) {
+          ui.modelFullImage.src = ui.modelImage.src;
+          ui.modelDialog.showModal();
+        }
+      });
+      ui.modelDialog.addEventListener('click', (evento) => {
+        if (evento.target === ui.modelDialog) ui.modelDialog.close();
+      });
       ui.galleryButton.addEventListener('click', () => ui.galleryInput.click());
       ui.galleryInput.addEventListener('change', () => void selecionarArquivoGaleria(ui.galleryInput.files[0]));
       ui.beginInspection.addEventListener('click', async () => {
