@@ -121,14 +121,14 @@ const ETAPAS_VISTORIA = [
   {
     id: 18,
     titulo: 'Quilometragem com painel aceso',
-    instrucao: 'Ligue o painel e fotografe a quilometragem.',
+    instrucao: 'DEITE o celular. Ligue o carro e fotografe a quilometragem.',
     tipo: 'foto',
     orientacao: 'horizontal'
   },
   {
     id: 19,
     titulo: 'Console Central e Câmbio',
-    instrucao: 'Fotografe o console central e o câmbio.',
+    instrucao: 'Segure o celular EM PÉ. Fotografe o câmbio.',
     tipo: 'foto',
     orientacao: 'vertical'
   },
@@ -179,13 +179,6 @@ const ETAPAS_VISTORIA = [
     titulo: 'Motor Completo com capô aberto',
     instrucao: 'Abra o capô e fotografe todo o motor.',
     tipo: 'foto',
-    orientacao: 'vertical'
-  },
-  {
-    id: 27,
-    titulo: 'Vídeo Completo da Vistoria',
-    instrucao: 'Com o capô aberto e o carro ligado, filme a quilometragem. Saia do carro, afaste-se 1 metro e dê a volta pela lateral esquerda, traseira, lateral direita e frente. Aproxime-se do motor funcionando e termine filmando o chassi.',
-    tipo: 'video',
     orientacao: 'vertical'
   }
 ];

@@ -64,6 +64,22 @@
     .progress-copy { color: var(--muted); font-size: 11px; }
     .progress-track { height: 5px; overflow: hidden; border-radius: 999px; background: #d4d8cf; }
     .progress-fill { width: 3.7%; height: 100%; border-radius: inherit; background: var(--green); transition: width 280ms ease; }
+    .video-required { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -7px 0 20px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+    .video-required strong { display: block; font-size: 12px; }
+    .video-required-main { display: flex; align-items: center; gap: 16px; }
+    .video-example { display: grid; flex: 0 1 190px; gap: 5px; margin: 0; }
+    .video-example video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; background: #101714; object-fit: contain; }
+    .video-example figcaption { color: var(--muted); font-size: 10px; line-height: 1.3; }
+    .video-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; color: #8d5a12; font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
+    .video-status::before { width: 7px; height: 7px; border-radius: 50%; background: #d58b23; content: ""; }
+    .video-status.done { color: #26734a; }
+    .video-status.done::before { background: #3d9b67; }
+    @media (max-width: 520px) {
+      .video-required { align-items: stretch; flex-direction: column; }
+      .video-required-main { gap: 10px; }
+      .video-example { flex-basis: 130px; }
+      .video-required > .button { width: 100%; }
+    }
 
     .work-area { display: grid; gap: 18px; }
     .step-panel { padding: 2px 0 0; animation: rise-in 360ms ease both; }
@@ -101,6 +117,7 @@
     .lens-mark::after { top: -4px; left: 18px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: #aeb8b0; }
     .camera-switch { min-height: 42px; padding-inline: 12px; }
     .timer { display: inline-flex; align-items: center; padding: 0 8px; color: var(--muted); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .video-recording-banner { position: absolute; z-index: 4; top: 0; right: 0; left: 0; padding: 12px; background: #101714dc; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.4; text-align: center; }
     .orientation-warning { margin: 0 0 10px; padding: 13px 15px; border: 1px solid var(--red); border-radius: 7px; background: #fff0f2; color: #8d1027; font-size: 14px; font-weight: 800; text-align: center; }
 
     .camera-error { min-height: 18px; margin: 9px 1px 0; color: var(--red); font-size: 12px; line-height: 1.45; }
@@ -169,11 +186,15 @@
       .topbar { min-height: 76px; }
       .vehicle-strip { padding: 21px 0 17px; }
       .vehicle-name { font-size: 17px; }
-      .progress-block { margin-bottom: 27px; }
+      .progress-block { margin-bottom: 15px; }
+      .video-required { margin: 24px 0 27px; padding: 15px; }
+      .video-required-main { gap: 22px; }
+      .video-example { flex-basis: 220px; }
       .work-area { grid-template-columns: minmax(280px, .84fr) minmax(360px, 1.16fr); align-items: start; gap: 38px; }
       .step-panel { padding-top: 14px; }
       h1 { font-size: 36px; }
-      .instruction { margin: 18px 0; padding: 16px 17px 16px 19px; font-size: 15px; }
+      .instruction-card { margin: 0 auto 15px; padding: 16px; }
+      .instruction { margin: 0; padding: 0; font-size: 15px; }
       .camera-stage[data-orientation="vertical"] { width: min(100%, 400px); }
       .video-guide { margin-top: 15px; padding: 15px; }
       .control-row { margin-top: 15px; }
@@ -221,21 +242,20 @@
         </div>
       </section>
       <div id="inspection-screen" hidden>
-        <section class="progress-block" aria-label="Progresso da vistoria">
+        <section class="progress-block" id="progress-block" aria-label="Progresso da vistoria">
           <div class="progress-meta">
-            <span class="step-count" id="step-count">Etapa 01 de 27</span>
-            <span class="progress-copy" id="progress-copy">0 de 27 registros</span>
+            <span class="step-count" id="step-count">Foto 1 de 26</span>
+            <span class="progress-copy" id="progress-copy">0 de 26 fotos</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-label="Progresso da vistoria" aria-valuemin="0" aria-valuemax="27" aria-valuenow="1" id="progress-track">
+          <div class="progress-track" role="progressbar" aria-label="Progresso das fotos" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" id="progress-track">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </section>
-
         <div class="work-area" id="work-area">
           <section class="step-panel" aria-labelledby="step-title">
             <p class="step-kicker" id="step-kicker">Registro fotográfico</p>
             <h1 id="step-title">Carregando etapa</h1>
-            <p class="capture-type"><span class="type-mark" id="type-mark" aria-hidden="true">F</span><span id="type-label">Foto</span></p>
+            <p class="capture-type" id="capture-type"><span class="type-mark" id="type-mark" aria-hidden="true">F</span><span id="type-label">Foto</span></p>
 
             <div id="orientation-warning" class="orientation-warning" role="alert" hidden></div>
             <div id="quality-message" class="quality-message" role="status" hidden>
@@ -244,12 +264,12 @@
             </div>
             <div id="video-guide" class="video-guide" hidden>
               <div class="guide-heading">
-                <strong id="guide-current-title">Roteiro da gravação</strong>
-                <span>6 segundos por etapa</span>
+                <strong id="guide-current-title">Vídeo obrigatório</strong>
+                <span>Orientação automática</span>
               </div>
+              <p id="video-warning">Celular EM PÉ, carro ligado e capô aberto. Entre no carro, aperte Gravar e siga os 4 passos na tela.</p>
               <p id="camera-video-copy"></p>
               <span class="guide-time" id="camera-video-step"></span>
-              <ol class="guide-list" id="guide-list"></ol>
             </div>
 
             <div class="navigation-row">
@@ -259,7 +279,7 @@
           </section>
 
           <section class="camera-column" aria-label="Câmera e captura">
-            <div class="instruction-card">
+            <div class="instruction-card" id="instruction-card">
               <p class="instruction" id="step-instruction"></p>
               <button class="model-example" id="model-open-button" type="button" aria-label="Ampliar foto de exemplo" hidden>
                 <img id="model-image" alt="Exemplo de enquadramento para esta etapa">
@@ -270,6 +290,7 @@
               <video id="camera-feed" autoplay muted playsinline aria-label="Imagem ao vivo da câmera traseira"></video>
               <img id="photo-preview" alt="Prévia da foto capturada" hidden>
               <video id="review-feed" controls playsinline aria-label="Prévia do vídeo gravado" hidden></video>
+              <div class="video-recording-banner" id="video-recording-banner" hidden aria-live="assertive"></div>
               <div class="camera-empty" id="camera-empty">
                 <span class="lens-mark" aria-hidden="true"></span>
                 <strong>Câmera ainda não ativada</strong>
@@ -282,6 +303,7 @@
               <button class="button button-secondary camera-switch" id="camera-switch-button" type="button" title="Alternar entre câmera frontal e traseira" aria-label="Virar Câmera">
                 <span aria-hidden="true">↻</span> Virar Câmera
               </button>
+              <button class="button button-secondary" id="return-to-photos-button" type="button" hidden>Voltar às fotos</button>
               <span class="timer" id="recording-timer" hidden>00:00</span>
               <button class="button button-primary" id="start-camera-button" type="button">
                 <span class="button-mark" aria-hidden="true">◉</span> Ativar câmera
@@ -292,7 +314,7 @@
               <button class="button button-secondary" id="gallery-button" type="button" hidden>Escolher da Galeria</button>
               <input id="gallery-input" type="file" accept="image/*" hidden>
               <button class="button button-danger" id="start-recording-button" type="button" hidden disabled>
-                <span class="button-mark round" aria-hidden="true"></span> Iniciar vídeo
+                <span class="button-mark round" aria-hidden="true"></span> Gravar vídeo
               </button>
               <button class="button button-danger" id="stop-recording-button" type="button" hidden>
                 <span class="button-mark" aria-hidden="true">■</span> Encerrar vídeo
@@ -305,14 +327,30 @@
             <p class="privacy-note">Cada captura aprovada é enviada ao armazenamento da vistoria antes de avançar.</p>
           </section>
         </div>
+        <section class="video-required" id="video-required" aria-label="Vídeo obrigatório da vistoria">
+          <div class="video-required-main">
+            <figure class="video-example">
+              <video controls preload="metadata" playsinline aria-label="Vídeo de exemplo da vistoria">
+                <source src="./modelos/video-exemplo.mp4" type="video/mp4">
+                Seu navegador não oferece suporte à reprodução deste vídeo.
+              </video>
+              <figcaption>Vídeo Exemplo (Veja como fazer)</figcaption>
+            </figure>
+            <div>
+              <strong>Vídeo Obrigatório da Vistoria</strong>
+              <span class="video-status" id="video-status">Pendente</span>
+            </div>
+          </div>
+          <button class="button button-secondary" id="open-video-button" type="button">Abrir câmera do vídeo</button>
+        </section>
       </div>
 
       <section class="complete-screen" id="complete-screen" hidden aria-live="polite">
         <span class="complete-mark" aria-hidden="true">✓</span>
         <p class="step-kicker">Vistoria concluída</p>
         <h1>Todos os registros foram feitos.</h1>
-        <p>As capturas desta vistoria estão prontas para a próxima etapa de envio.</p>
-        <span class="complete-count" id="complete-count">27 registros preparados</span><br>
+        <p>As 26 fotos e o vídeo obrigatório foram enviados.</p>
+        <span class="complete-count" id="complete-count">26 fotos e 1 vídeo</span><br>
         <img class="complete-consultant" src="./consultor.png.jpeg" alt="Consultor Protecar Brasil disponível para atendimento" loading="lazy">
         <a class="button button-accent" id="consultant-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>
           Avisar Consultor no WhatsApp <span aria-hidden="true">→</span>
@@ -341,16 +379,17 @@
         'espelho_retrovisor_direito', 'espelho_retrovisor_esquerdo', 'parabrisa_fora',
         'vidro_traseiro_fora', 'painel_parabrisa_dentro', 'vidro_traseiro_dentro',
         'quilometragem', 'console_cambio', 'estepe', 'chassi', 'lanterna_traseira_esquerda',
-        'lanterna_traseira_direita', 'farol_direito', 'farol_esquerdo', 'motor', 'video'
+        'lanterna_traseira_direita', 'farol_direito', 'farol_esquerdo', 'motor'
       ];
       const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const etapas = ETAPAS_VISTORIA;
       const roteiroVideo = [
-        { titulo: 'Painel e quilometragem', detalhe: 'Filme o painel aceso e mostre a quilometragem.' },
-        { titulo: 'Volta ao redor do veículo', detalhe: 'Afaste-se 1 metro e filme a lateral esquerda, traseira, lateral direita e frente.' },
-        { titulo: 'Motor funcionando', detalhe: 'Aproxime-se e filme o motor ligado.' },
-        { titulo: 'Número do chassi', detalhe: 'Termine aproximando a câmera do número do chassi.' }
+        { limite: 6, titulo: 'Passo 1/4: Dentro do carro, filme bem de perto a quilometragem no painel.' },
+        { limite: 18, titulo: 'Passo 2/4: Saia do carro, afaste-se 1 metro e caminhe devagar dando a volta: lateral esquerda -> traseira -> lateral direita -> frente.' },
+        { limite: 25, titulo: 'Passo 3/4: De frente para o carro, aproxime-se devagar e filme o motor funcionando.' },
+        { limite: Infinity, titulo: 'Passo 4/4: Finalize filmando bem de perto o número do chassi.' }
       ];
+      const AVISO_VIDEO = 'Celular EM PÉ, carro ligado e capô aberto. Entre no carro, aperte Gravar e siga os 4 passos na tela.';
       const parametros = new URLSearchParams(window.location.search);
       const vistoria = {
         placa: (parametros.get('placa') || '').trim().toUpperCase(),
@@ -364,15 +403,16 @@
         clientName: elemento('client-name'), vehiclePlate: elemento('vehicle-plate'), footerPlate: elemento('footer-plate'),
         welcomeScreen: elemento('welcome-screen'), beginInspection: elemento('begin-inspection-button'), welcomeError: elemento('welcome-error'),
         inspectionScreen: elemento('inspection-screen'), completeScreen: elemento('complete-screen'), workArea: elemento('work-area'),
+        progressBlock: elemento('progress-block'), videoRequired: elemento('video-required'), videoStatus: elemento('video-status'), openVideo: elemento('open-video-button'), returnToPhotos: elemento('return-to-photos-button'),
         stepCount: elemento('step-count'), progressCopy: elemento('progress-copy'), progressTrack: elemento('progress-track'), progressFill: elemento('progress-fill'),
-        stepKicker: elemento('step-kicker'), stepTitle: elemento('step-title'), instruction: elemento('step-instruction'), typeMark: elemento('type-mark'), typeLabel: elemento('type-label'),
+        captureType: elemento('capture-type'), stepKicker: elemento('step-kicker'), stepTitle: elemento('step-title'), instruction: elemento('step-instruction'), instructionCard: elemento('instruction-card'), typeMark: elemento('type-mark'), typeLabel: elemento('type-label'),
         orientationWarning: elemento('orientation-warning'),
         qualityMessage: elemento('quality-message'), qualityCopy: elemento('quality-copy'), cameraStage: elemento('camera-stage'), cameraFeed: elemento('camera-feed'),
         photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'),
-        videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
-        recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
+        videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'), videoWarning: elemento('video-warning'),
+        recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'), videoBanner: elemento('video-recording-banner'),
         modelOpen: elemento('model-open-button'), modelImage: elemento('model-image'), modelDialog: elemento('model-dialog'), modelFullImage: elemento('model-full-image'),
-        guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
+        guideCurrentTitle: elemento('guide-current-title'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
         galleryButton: elemento('gallery-button'), galleryInput: elemento('gallery-input'),
         startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
         previous: elemento('previous-button'), next: elemento('next-button'), completeCount: elemento('complete-count'),
@@ -381,6 +421,8 @@
 
       let etapaAtual = 0;
       let fluxoCaptura = 'live';
+      let modoVistoria = 'fotos';
+      let capturaVideo = null;
       let streamAtual = null;
       let modoCameraAtual = null;
       let solicitacaoCamera = 0;
@@ -397,8 +439,9 @@
       ui.footerPlate.textContent = vistoria.placa ? `Placa ${vistoria.placa}` : 'Vistoria pelo celular';
 
       function etapa() { return etapas[etapaAtual]; }
-      function capturaAtual() { return vistoria.capturas[etapaAtual]; }
-      function modoCameraDaEtapa() { return etapa().id === 1 ? 'user' : 'environment'; }
+      function capturaAtual() { return modoVistoria === 'video' ? capturaVideo : vistoria.capturas[etapaAtual]; }
+      function modoCameraDaEtapa() { return modoVistoria === 'video' ? 'environment' : etapa().id === 1 ? 'user' : 'environment'; }
+      function orientacaoDaTela() { return modoVistoria === 'video' ? 'vertical' : etapa().orientacao; }
       function formatoTempo(segundos) {
         const minutos = Math.floor(segundos / 60).toString().padStart(2, '0');
         const restante = (segundos % 60).toString().padStart(2, '0');
@@ -412,7 +455,7 @@
       }
 
       function atualizarOrientacao() {
-        const esperada = etapa().orientacao;
+        const esperada = orientacaoDaTela();
         orientacaoCorreta = medirOrientacao() === esperada;
         ui.cameraStage.dataset.orientation = esperada;
         ui.orientationWarning.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
@@ -425,49 +468,54 @@
         const emRevisao = fluxoCaptura === 'review';
         const gravando = fluxoCaptura === 'recording';
         const captura = capturaAtual();
-        const etapaVideo = etapa().tipo === 'video';
+        const etapaVideo = modoVistoria === 'video';
+        const ultimaFoto = modoVistoria === 'fotos' && etapaAtual === etapas.length - 1;
 
+        ui.videoStatus.textContent = capturaVideo?.storagePath ? 'Concluído' : 'Pendente';
+        ui.videoStatus.classList.toggle('done', Boolean(capturaVideo?.storagePath));
+        ui.openVideo.disabled = etapaVideo || gravando || envioEmAndamento;
         ui.startCamera.hidden = temCamera || emRevisao;
         ui.capture.hidden = !temCamera || emRevisao || etapaVideo || gravando;
         ui.capture.disabled = !orientacaoCorreta || gravando;
         ui.galleryButton.hidden = emRevisao || gravando;
         ui.galleryInput.accept = etapaVideo ? 'video/mp4' : 'image/*';
-        ui.startRecording.hidden = !temCamera || emRevisao || !etapaVideo || gravando;
+        ui.startRecording.hidden = !temCamera || emRevisao || !etapaVideo || gravando || Boolean(capturaVideo);
         ui.startRecording.disabled = !orientacaoCorreta || !window.MediaRecorder;
         ui.stopRecording.hidden = !gravando;
         ui.retake.hidden = !emRevisao;
-        ui.accept.hidden = !emRevisao || !captura || !captura.valida;
+        ui.accept.hidden = !emRevisao || !captura || !captura.valida || Boolean(captura.storagePath);
         ui.accept.disabled = envioEmAndamento;
+        ui.previous.hidden = etapaVideo;
         ui.previous.disabled = etapaAtual === 0 || gravando || envioEmAndamento;
-        ui.next.hidden = !captura || gravando;
+        ui.next.hidden = etapaVideo || !captura || gravando || ultimaFoto;
         ui.next.disabled = !captura || !captura.valida || gravando || envioEmAndamento;
+        ui.returnToPhotos.hidden = !etapaVideo || gravando;
+        ui.returnToPhotos.disabled = envioEmAndamento;
+        ui.captureType.hidden = etapaVideo;
+        ui.instructionCard.hidden = etapaVideo;
+        ui.progressBlock.hidden = etapaVideo;
+        ui.orientationWarning.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
+        ui.videoGuide.hidden = !etapaVideo;
+        ui.videoWarning.hidden = !etapaVideo || gravando || Boolean(capturaVideo);
+        ui.videoBanner.hidden = !etapaVideo || !gravando;
+        ui.videoCopy.hidden = !gravando;
+        ui.videoStep.hidden = !gravando;
+        ui.accept.textContent = etapaVideo ? 'Enviar vídeo obrigatório' : 'Usar e avançar →';
         ui.cameraSwitch.disabled = gravando;
         ui.cameraSwitch.setAttribute('aria-label', modoCameraAtual === 'user' ? 'Virar para a câmera traseira' : 'Virar para a câmera frontal');
         ui.recordingTimer.hidden = !gravando;
       }
 
       function atualizarRoteiro(segundos = 0) {
-        const indiceAtivo = Math.min(Math.floor(segundos / 6), roteiroVideo.length - 1);
-        ui.guideCurrentTitle.textContent = roteiroVideo[indiceAtivo].titulo;
-        ui.videoCopy.textContent = roteiroVideo[indiceAtivo].detalhe;
-        ui.videoStep.textContent = `Passo ${indiceAtivo + 1} de 4 · ${String(indiceAtivo * 6).padStart(2, '0')}–${String(indiceAtivo * 6 + 5).padStart(2, '0')} s`;
-        ui.guideList.replaceChildren();
-        roteiroVideo.forEach((item, indice) => {
-          const linha = document.createElement('li');
-          linha.className = 'guide-item';
-          if (indice === indiceAtivo) linha.classList.add('active');
-          if (indice < indiceAtivo) linha.classList.add('done');
-          const numero = document.createElement('span');
-          numero.className = 'guide-num';
-          numero.textContent = String(indice + 1).padStart(2, '0');
-          const texto = document.createElement('span');
-          texto.textContent = item.titulo;
-          const tempo = document.createElement('span');
-          tempo.className = 'guide-time';
-          tempo.textContent = `${String(indice * 6).padStart(2, '0')}–${String(indice * 6 + 5).padStart(2, '0')}s`;
-          linha.append(numero, texto, tempo);
-          ui.guideList.append(linha);
-        });
+        const indiceEncontrado = roteiroVideo.findIndex((item) => segundos < item.limite);
+        const indiceAtivo = indiceEncontrado < 0 ? roteiroVideo.length - 1 : indiceEncontrado;
+        const item = roteiroVideo[indiceAtivo];
+        const numero = indiceAtivo + 1;
+        ui.guideCurrentTitle.textContent = `Passo ${numero}/4`;
+        ui.videoCopy.textContent = item.titulo;
+        ui.videoStep.textContent = `Etapa automática · ${formatoTempo(segundos)}`;
+        ui.videoBanner.textContent = item.titulo;
+        ui.videoBanner.hidden = modoVistoria !== 'video' || fluxoCaptura !== 'recording';
       }
 
       function exibirCaptura(captura) {
@@ -510,20 +558,19 @@
 
       function renderizarEtapa() {
         const atual = etapa();
-        const numero = String(atual.id).padStart(2, '0');
-        const totalFeitas = vistoria.capturas.filter(Boolean).length;
-        ui.stepCount.textContent = `Etapa ${numero} de ${etapas.length}`;
-        ui.progressCopy.textContent = `${totalFeitas} de ${etapas.length} registros`;
-        ui.progressFill.style.width = `${(atual.id / etapas.length) * 100}%`;
-        ui.progressTrack.setAttribute('aria-valuenow', String(atual.id));
-        ui.stepKicker.textContent = atual.tipo === 'video' ? 'Registro em vídeo' : 'Registro fotográfico';
+        const totalEnviadas = vistoria.capturas.filter((captura) => captura?.storagePath).length;
+        ui.stepCount.textContent = `Foto ${atual.id} de ${etapas.length}`;
+        ui.progressCopy.textContent = `${totalEnviadas} de ${etapas.length} fotos concluídas`;
+        ui.progressFill.style.width = `${(totalEnviadas / etapas.length) * 100}%`;
+        ui.progressTrack.setAttribute('aria-valuenow', String(totalEnviadas));
+        ui.stepKicker.textContent = 'Registro fotográfico';
         ui.stepTitle.textContent = atual.titulo;
         ui.instruction.textContent = atual.instrucao;
         carregarModelo(atual.id);
-        ui.typeMark.textContent = atual.tipo === 'video' ? 'V' : 'F';
-        ui.typeLabel.textContent = atual.tipo === 'video' ? 'Vídeo' : 'Foto';
-        ui.videoGuide.hidden = atual.tipo !== 'video';
-        ui.next.textContent = atual.id === etapas.length ? 'Concluir vistoria →' : 'Próxima etapa →';
+        ui.typeMark.textContent = 'F';
+        ui.typeLabel.textContent = 'Foto';
+        ui.videoGuide.hidden = true;
+        ui.next.textContent = 'Próxima foto →';
         ui.cameraError.textContent = '';
         ui.cameraEmpty.querySelector('strong').textContent = streamAtual ? 'Câmera pronta' : 'Câmera ainda não ativada';
         ui.cameraEmpty.querySelector('span').textContent = streamAtual
@@ -539,6 +586,44 @@
           atualizarOrientacao();
         }
         ui.stepTitle.focus({ preventScroll: true });
+      }
+
+      function renderizarVideo() {
+        modoVistoria = 'video';
+        ui.stepKicker.textContent = 'Vídeo obrigatório';
+        ui.stepTitle.textContent = 'Vídeo Obrigatório da Vistoria';
+        ui.videoWarning.textContent = AVISO_VIDEO;
+        ui.typeMark.textContent = 'V';
+        ui.typeLabel.textContent = 'Vídeo';
+        ui.videoGuide.hidden = false;
+        ui.videoWarning.hidden = false;
+        ui.cameraError.textContent = '';
+        ui.cameraStage.dataset.orientation = 'vertical';
+        if (window.screen?.orientation?.lock) window.screen.orientation.lock('portrait').catch(() => {});
+        atualizarRoteiro(0);
+        if (streamAtual && modoCameraAtual !== 'environment') void ativarCamera('environment');
+        else if (!streamAtual) modoCameraAtual = 'environment';
+        if (capturaVideo) exibirCaptura(capturaVideo);
+        else {
+          limparPrevia();
+          atualizarBotoes();
+          atualizarOrientacao();
+        }
+        ui.stepTitle.focus({ preventScroll: true });
+      }
+
+      function abrirVideo() {
+        if (fluxoCaptura === 'recording' || envioEmAndamento) return;
+        modoVistoria = 'video';
+        renderizarVideo();
+      }
+
+      function voltarParaFotos() {
+        if (fluxoCaptura === 'recording' || envioEmAndamento) return;
+        modoVistoria = 'fotos';
+        if (window.screen?.orientation?.unlock) window.screen.orientation.unlock();
+        if (streamAtual && modoCameraAtual !== modoCameraDaEtapa()) void ativarCamera(modoCameraDaEtapa());
+        renderizarEtapa();
       }
 
       async function ativarCamera(modoSolicitado = modoCameraAtual || modoCameraDaEtapa()) {
@@ -557,9 +642,12 @@
         ui.cameraEmpty.hidden = false;
         ui.cameraError.textContent = 'Aguardando permissão para usar a câmera…';
         try {
+          const videoIdeal = modoVistoria === 'video'
+            ? { width: { ideal: 1080 }, height: { ideal: 1920 } }
+            : { width: { ideal: 1920 }, height: { ideal: 1080 } };
           const novoStream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: modoSolicitado, width: { ideal: 1920 }, height: { ideal: 1080 } }
+            video: { facingMode: modoSolicitado, ...videoIdeal }
           });
           if (solicitacaoAtual !== solicitacaoCamera) {
             novoStream.getTracks().forEach((trilha) => trilha.stop());
@@ -673,15 +761,16 @@
         ui.cameraError.textContent = '';
         try {
           const anterior = capturaAtual();
-          if (etapa().tipo === 'video') {
+          if (modoVistoria === 'video') {
             if (arquivo.type !== 'video/mp4' && !/\.mp4$/i.test(arquivo.name)) {
               throw new Error('Selecione um vídeo no formato MP4 para a etapa 27.');
             }
-            if (anterior) URL.revokeObjectURL(anterior.url);
-            vistoria.capturas[etapaAtual] = {
+            if (capturaVideo) URL.revokeObjectURL(capturaVideo.url);
+            capturaVideo = {
               tipo: 'video', blob: arquivo, url: URL.createObjectURL(arquivo), mimeType: 'video/mp4',
               duracaoSegundos: 0, valida: arquivo.size > 0, motivo: 'Vídeo selecionado da galeria.'
             };
+            ui.videoStatus.textContent = 'Pendente';
           } else {
             if (!arquivo.type.startsWith('image/')) throw new Error('Selecione uma imagem para esta etapa.');
             const imagem = await createImageBitmap(arquivo);
@@ -729,8 +818,11 @@
 
       function iniciarGravacao() {
         if (!orientacaoCorreta || !streamAtual || !window.MediaRecorder) return;
-        const formatos = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-        const mimeType = formatos.find((formato) => MediaRecorder.isTypeSupported(formato));
+        const mimeType = 'video/mp4';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          ui.cameraError.textContent = 'Este navegador não grava MP4 diretamente. Selecione um vídeo MP4 pela galeria ou use um navegador compatível.';
+          return;
+        }
         try {
           gravador = mimeType ? new MediaRecorder(streamAtual, { mimeType }) : new MediaRecorder(streamAtual);
         } catch (erro) {
@@ -750,19 +842,21 @@
         gravador.onstop = () => {
           clearInterval(intervaloGravacao);
           ui.recordingTimer.textContent = formatoTempo(Math.floor((Date.now() - instanteInicio) / 1000));
-          const blob = new Blob(partesVideo, { type: gravador.mimeType || 'video/webm' });
-          const anterior = capturaAtual();
-          if (anterior) URL.revokeObjectURL(anterior.url);
-          vistoria.capturas[etapaAtual] = {
-            tipo: 'video', blob, url: URL.createObjectURL(blob), mimeType: blob.type,
-            duracaoSegundos: Math.floor((Date.now() - instanteInicio) / 1000), valida: blob.size > 0,
+          const mimeGravado = gravador.mimeType || '';
+          const mp4Valido = mimeGravado.toLowerCase().startsWith('video/mp4');
+          const blob = new Blob(partesVideo, { type: mimeGravado });
+          if (capturaVideo) URL.revokeObjectURL(capturaVideo.url);
+          capturaVideo = {
+            tipo: 'video', blob, url: URL.createObjectURL(blob), mimeType: mp4Valido ? 'video/mp4' : mimeGravado,
+            duracaoSegundos: Math.floor((Date.now() - instanteInicio) / 1000), valida: blob.size > 0 && mp4Valido,
             motivo: 'Vídeo gravado.'
           };
-          if (!blob.size) {
+          if (!blob.size || !mp4Valido) {
             ui.cameraError.textContent = 'O vídeo ficou vazio. Verifique a câmera e grave novamente.';
-            vistoria.capturas[etapaAtual].valida = false;
+            capturaVideo.valida = false;
+            if (blob.size && !mp4Valido) ui.cameraError.textContent = 'O navegador não gerou um MP4. Selecione um vídeo MP4 pela galeria ou use um navegador compatível.';
           }
-          exibirCaptura(capturaAtual());
+          exibirCaptura(capturaVideo);
         };
         gravador.start(1000);
         instanteInicio = Date.now();
@@ -786,24 +880,22 @@
         return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'vistoria';
       }
 
-      async function enviarCaptura(captura) {
+      async function enviarCaptura(captura, idEtapa = etapa().id) {
         if (captura.storagePath) return captura.storagePath;
         if (!supabaseClient) throw new Error('A biblioteca Supabase não carregou. Verifique a conexão e tente novamente.');
         const placaPasta = vistoria.placa.replace(/[^A-Z0-9]/g, '');
         if (!placaPasta) throw new Error('A placa informada no link está inválida. Peça ao consultor um link atualizado.');
 
-        const numero = String(etapa().id).padStart(2, '0');
-        const nomeBase = NOMES_ARQUIVOS[etapaAtual];
         const eVideo = captura.tipo === 'video';
-        const extensao = eVideo
-          ? (captura.mimeType.includes('mp4') ? 'mp4' : 'webm')
-          : 'jpg';
-        const caminho = `${placaPasta}/${numero}_${nomeBase}.${extensao}`;
+        const numero = String(idEtapa).padStart(2, '0');
+        const nomeBase = eVideo ? 'video' : NOMES_ARQUIVOS[idEtapa - 1];
+        if (eVideo && captura.mimeType !== 'video/mp4') throw new Error('O vídeo precisa estar no formato MP4.');
+        const caminho = `${placaPasta}/${numero}_${nomeBase}.${eVideo ? 'mp4' : 'jpg'}`;
         const { error: erroArquivo } = await supabaseClient.storage
           .from(SUPABASE_BUCKET)
           .upload(caminho, captura.blob, {
             cacheControl: '3600',
-            contentType: eVideo ? captura.mimeType || 'video/mp4' : 'image/jpeg',
+            contentType: eVideo ? 'video/mp4' : 'image/jpeg',
             upsert: true
           });
         if (erroArquivo) throw erroArquivo;
@@ -820,6 +912,19 @@
         return caminho;
       }
 
+      function concluirVistoria() {
+        const todasFotosEnviadas = vistoria.capturas.length === 26 && vistoria.capturas.every((captura) => captura?.storagePath);
+        if (!todasFotosEnviadas || !capturaVideo?.storagePath) return false;
+        ui.inspectionScreen.hidden = true;
+        ui.completeScreen.hidden = false;
+        ui.completeCount.textContent = '26 fotos e vídeo obrigatório enviados';
+        const mensagem = `Olá, finalizei a vistoria do veículo ${vistoria.placa}. Pode conferir no seu painel.`;
+        ui.consultantWhatsapp.href = `https://wa.me/5586998482408?text=${encodeURIComponent(mensagem)}`;
+        ui.consultantWhatsapp.hidden = false;
+        pararCamera();
+        return true;
+      }
+
       async function avancarEtapa() {
         const captura = capturaAtual();
         if (!captura || !captura.valida || envioEmAndamento) return;
@@ -827,7 +932,7 @@
         ui.cameraError.textContent = 'Enviando captura para armazenamento seguro…';
         atualizarBotoes();
         try {
-          await enviarCaptura(captura);
+          await enviarCaptura(captura, modoVistoria === 'video' ? 27 : etapa().id);
           ui.cameraError.textContent = 'Captura enviada com sucesso.';
         } catch (erro) {
           const mensagem = erro.message || 'Erro desconhecido durante o envio.';
@@ -840,17 +945,14 @@
           atualizarBotoes();
         }
 
-        if (etapaAtual === etapas.length - 1) {
-          ui.inspectionScreen.hidden = true;
-          ui.completeScreen.hidden = false;
-          ui.completeCount.textContent = `${vistoria.capturas.filter(Boolean).length} registros preparados`;
-          const mensagem = `Olá, finalizei a vistoria do veículo ${vistoria.placa}. Pode conferir no seu painel.`;
-          ui.consultantWhatsapp.href = `https://wa.me/5586998482408?text=${encodeURIComponent(mensagem)}`;
-          ui.consultantWhatsapp.hidden = false;
-          pararCamera();
+        if (modoVistoria === 'video') {
+          atualizarBotoes();
+          if (!concluirVistoria()) voltarParaFotos();
           return;
         }
-        etapaAtual += 1;
+
+        if (etapaAtual === etapas.length - 1 && concluirVistoria()) return;
+        if (etapaAtual < etapas.length - 1) etapaAtual += 1;
         renderizarEtapa();
       }
 
@@ -864,6 +966,8 @@
 
       ui.startCamera.addEventListener('click', ativarCamera);
       ui.cameraSwitch.addEventListener('click', virarCamera);
+      ui.openVideo.addEventListener('click', abrirVideo);
+      ui.returnToPhotos.addEventListener('click', voltarParaFotos);
       ui.modelOpen.addEventListener('click', () => {
         if (ui.modelImage.src && !ui.modelDialog.open) {
           ui.modelFullImage.src = ui.modelImage.src;
@@ -894,7 +998,8 @@
       ui.retake.addEventListener('click', () => {
         const anterior = capturaAtual();
         if (anterior) URL.revokeObjectURL(anterior.url);
-        vistoria.capturas[etapaAtual] = null;
+        if (modoVistoria === 'video') capturaVideo = null;
+        else vistoria.capturas[etapaAtual] = null;
         ui.cameraError.textContent = '';
         limparPrevia();
         atualizarBotoes();
@@ -910,6 +1015,7 @@
       });
       ui.review.addEventListener('click', () => {
         etapaAtual = etapas.length - 1;
+        modoVistoria = 'fotos';
         ui.completeScreen.hidden = true;
         ui.inspectionScreen.hidden = false;
         renderizarEtapa();
