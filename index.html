@@ -300,6 +300,8 @@
               <button class="button button-accent" id="capture-button" type="button" hidden disabled>
                 <span class="button-mark round" aria-hidden="true"></span> Capturar foto
               </button>
+              <button class="button button-secondary" id="gallery-button" type="button" hidden>Escolher da Galeria</button>
+              <input id="gallery-input" type="file" accept="image/*" hidden>
               <button class="button button-danger" id="start-recording-button" type="button" hidden disabled>
                 <span class="button-mark round" aria-hidden="true"></span> Iniciar vídeo
               </button>
@@ -348,7 +350,7 @@
         'quilometragem', 'console_cambio', 'estepe', 'chassi', 'lanterna_traseira_esquerda',
         'lanterna_traseira_direita', 'farol_direito', 'farol_esquerdo', 'motor', 'video'
       ];
-      const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const etapas = ETAPAS_VISTORIA;
       const roteiroVideo = [
         { titulo: 'Painel e quilometragem', detalhe: 'Filme o painel aceso e mostre a quilometragem.' },
@@ -377,6 +379,7 @@
         videoBanner: elemento('camera-video-banner'), videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
         liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
         guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
+        galleryButton: elemento('gallery-button'), galleryInput: elemento('gallery-input'),
         startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
         previous: elemento('previous-button'), next: elemento('next-button'), completeCount: elemento('complete-count'),
         consultantWhatsapp: elemento('consultant-whatsapp'), review: elemento('review-button')
@@ -435,6 +438,8 @@
         ui.startCamera.hidden = temCamera || emRevisao;
         ui.capture.hidden = !temCamera || emRevisao || etapaVideo || gravando;
         ui.capture.disabled = !orientacaoCorreta || gravando;
+        ui.galleryButton.hidden = emRevisao || gravando;
+        ui.galleryInput.accept = etapaVideo ? 'video/mp4' : 'image/*';
         ui.startRecording.hidden = !temCamera || emRevisao || !etapaVideo || gravando;
         ui.startRecording.disabled = !orientacaoCorreta || !window.MediaRecorder;
         ui.stopRecording.hidden = !gravando;
@@ -759,6 +764,44 @@
         };
       }
 
+      async function selecionarArquivoGaleria(arquivo) {
+        if (!arquivo) return;
+        ui.cameraError.textContent = '';
+        try {
+          const anterior = capturaAtual();
+          if (etapa().tipo === 'video') {
+            if (arquivo.type !== 'video/mp4' && !/\.mp4$/i.test(arquivo.name)) {
+              throw new Error('Selecione um vídeo no formato MP4 para a etapa 27.');
+            }
+            if (anterior) URL.revokeObjectURL(anterior.url);
+            vistoria.capturas[etapaAtual] = {
+              tipo: 'video', blob: arquivo, url: URL.createObjectURL(arquivo), mimeType: 'video/mp4',
+              duracaoSegundos: 0, valida: arquivo.size > 0, motivo: 'Vídeo selecionado da galeria.'
+            };
+          } else {
+            if (!arquivo.type.startsWith('image/')) throw new Error('Selecione uma imagem para esta etapa.');
+            const imagem = await createImageBitmap(arquivo);
+            const canvas = document.createElement('canvas');
+            canvas.width = imagem.width;
+            canvas.height = imagem.height;
+            canvas.getContext('2d').drawImage(imagem, 0, 0);
+            imagem.close();
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .92));
+            if (!blob) throw new Error('Não foi possível converter a imagem para JPEG.');
+            const analise = analisarFoto(canvas);
+            if (anterior) URL.revokeObjectURL(anterior.url);
+            vistoria.capturas[etapaAtual] = {
+              tipo: 'foto', blob, url: URL.createObjectURL(blob), mimeType: 'image/jpeg', ...analise
+            };
+          }
+          exibirCaptura(capturaAtual());
+        } catch (erro) {
+          ui.cameraError.textContent = erro.message || 'Não foi possível carregar o arquivo selecionado.';
+        } finally {
+          ui.galleryInput.value = '';
+        }
+      }
+
       function capturarFoto() {
         if (!orientacaoCorreta || !streamAtual || ui.cameraFeed.readyState < 2) return;
         const canvas = document.createElement('canvas');
@@ -856,7 +899,7 @@
           .from(SUPABASE_BUCKET)
           .upload(caminho, captura.blob, {
             cacheControl: '3600',
-            contentType: captura.mimeType || (eVideo ? 'video/webm' : 'image/jpeg'),
+            contentType: eVideo ? captura.mimeType || 'video/mp4' : 'image/jpeg',
             upsert: true
           });
         if (erroArquivo) throw erroArquivo;
@@ -915,6 +958,8 @@
 
       ui.startCamera.addEventListener('click', ativarCamera);
       ui.cameraSwitch.addEventListener('click', virarCamera);
+      ui.galleryButton.addEventListener('click', () => ui.galleryInput.click());
+      ui.galleryInput.addEventListener('change', () => void selecionarArquivoGaleria(ui.galleryInput.files[0]));
       ui.beginInspection.addEventListener('click', async () => {
         ui.beginInspection.disabled = true;
         ui.welcomeError.textContent = '';

@@ -248,7 +248,7 @@
       const SUPABASE_URL = 'https://nrxjuvwxojieaxthsgdk.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_L5jTOwVtFG0mMJj4uvRucg_bCJ5RjfH';
       const SUPABASE_BUCKET = 'vistorias';
-      const supabaseClient = window.supabaseClient || window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const elemento = (id) => document.getElementById(id);
       const ui = {
         tabs: [elemento('tab-link'), elemento('tab-received')],
