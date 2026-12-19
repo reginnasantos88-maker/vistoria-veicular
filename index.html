@@ -82,6 +82,7 @@
     .camera-stage.recording-video { border: 2px solid var(--red); }
     .camera-stage video, .camera-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #camera-feed { transform: none; }
+    #camera-feed[data-facing-mode="user"] { transform: scaleX(-1); }
     #review-feed { z-index: 1; background: #101714; object-fit: contain; }
     #photo-preview { z-index: 1; background: #101714; object-fit: contain; }
     .camera-empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; color: #e5e9df; text-align: center; }
@@ -92,9 +93,12 @@
     .lens-mark::before { inset: 9px; border: 1px solid #d6f36a; border-radius: 50%; }
     .lens-mark::after { top: -4px; left: 18px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: #aeb8b0; }
     .guide-svg { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .guide-svg path, .guide-svg rect, .guide-svg circle, .guide-svg ellipse, .guide-svg line, .guide-svg polyline { fill: none; stroke: #D90429; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12 11; vector-effect: non-scaling-stroke; }
+    .guide-svg path, .guide-svg rect, .guide-svg circle, .guide-svg ellipse, .guide-svg line, .guide-svg polyline { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12 11; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 2px #0009); }
     .guide-svg .guide-solid { stroke-dasharray: none; }
-    .guide-svg .guide-light { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 9; }
+    .guide-svg .guide-light { stroke: #FFFFFF; stroke-width: 1.5; stroke-dasharray: 7 9; }
+    .camera-switch { position: absolute; z-index: 6; top: 10px; right: 10px; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #ffffff55; border-radius: 4px; background: #101714a8; color: #fff; cursor: pointer; font-size: 10px; font-weight: 700; }
+    .camera-switch:hover:not(:disabled) { background: #101714e8; }
+    .camera-switch:disabled { cursor: not-allowed; opacity: .55; }
     .camera-video-banner { position: absolute; z-index: 4; top: 0; right: 0; left: 0; padding: 10px 12px; border-bottom: 2px solid var(--red); background: #0B2545ed; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.35; text-align: center; }
     .camera-video-banner small { display: block; margin-top: 3px; color: #f4c6ce; font-family: var(--mono); font-size: 9px; font-weight: 400; text-transform: uppercase; }
     .live-badge { position: absolute; z-index: 3; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #ffffff35; border-radius: 4px; background: #11221cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
@@ -276,6 +280,9 @@
                 <span id="camera-video-copy"></span>
                 <small id="camera-video-step"></small>
               </div>
+              <button class="camera-switch" id="camera-switch-button" type="button" title="Alternar entre câmera frontal e traseira" aria-label="Virar Câmera">
+                <span aria-hidden="true">↻</span> Virar Câmera
+              </button>
               <span class="live-badge" id="live-badge" hidden>Ao vivo</span>
               <span class="timer" id="recording-timer" hidden>00:00</span>
               <div class="orientation-alert" id="orientation-alert" role="alert" hidden>
@@ -368,7 +375,7 @@
         qualityMessage: elemento('quality-message'), qualityCopy: elemento('quality-copy'), cameraStage: elemento('camera-stage'), cameraFeed: elemento('camera-feed'),
         photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'), guideSvg: elemento('guide-svg'), guideDrawing: elemento('guide-drawing'),
         videoBanner: elemento('camera-video-banner'), videoCopy: elemento('camera-video-copy'), videoStep: elemento('camera-video-step'),
-        liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
+        liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraSwitch: elemento('camera-switch-button'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
         guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
         startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
         previous: elemento('previous-button'), next: elemento('next-button'), completeCount: elemento('complete-count'),
@@ -378,6 +385,8 @@
       let etapaAtual = 0;
       let fluxoCaptura = 'live';
       let streamAtual = null;
+      let modoCameraAtual = null;
+      let solicitacaoCamera = 0;
       let gravador = null;
       let partesVideo = [];
       let intervaloGravacao = null;
@@ -391,6 +400,7 @@
 
       function etapa() { return etapas[etapaAtual]; }
       function capturaAtual() { return vistoria.capturas[etapaAtual]; }
+      function modoCameraDaEtapa() { return etapa().id === 1 ? 'user' : 'environment'; }
       function formatoTempo(segundos) {
         const minutos = Math.floor(segundos / 60).toString().padStart(2, '0');
         const restante = (segundos % 60).toString().padStart(2, '0');
@@ -437,6 +447,8 @@
         ui.guideSvg.hidden = !temCamera || emRevisao || etapa().id === 27;
         ui.videoBanner.hidden = !temCamera || emRevisao || etapa().id !== 27;
         ui.cameraStage.classList.toggle('recording-video', gravando && etapaVideo);
+        ui.cameraSwitch.disabled = gravando;
+        ui.cameraSwitch.setAttribute('aria-label', modoCameraAtual === 'user' ? 'Virar para a câmera traseira' : 'Virar para a câmera frontal');
         ui.liveBadge.hidden = !temCamera || emRevisao;
         ui.recordingTimer.hidden = !gravando;
         ui.liveBadge.classList.toggle('recording', gravando);
@@ -540,13 +552,10 @@
         let desenho = '';
         switch (etapa().id) {
           case 1: {
-            const bodyX = largura * .22, bodyY = altura * .27;
+            const rostoX = largura * .25, rostoY = altura * .48;
             desenho = [
-              circulo(bodyX, bodyY, altura * .065),
-              caminho(`M ${bodyX} ${bodyY + altura * .07} L ${bodyX} ${bodyY + altura * .4} M ${bodyX} ${bodyY + altura * .16} L ${bodyX - largura * .09} ${bodyY + altura * .28} M ${bodyX} ${bodyY + altura * .16} L ${bodyX + largura * .09} ${bodyY + altura * .28} M ${bodyX} ${bodyY + altura * .4} L ${bodyX - largura * .08} ${altura * .85} M ${bodyX} ${bodyY + altura * .4} L ${bodyX + largura * .08} ${altura * .85}`),
-              caminho(`M ${largura * .48} ${altura * .68} L ${largura * .53} ${altura * .39} Q ${largura * .75} ${altura * .27} ${largura * .96} ${altura * .39} L ${largura * .98} ${altura * .81} L ${largura * .46} ${altura * .81} Z`),
-              caminho(`M ${largura * .55} ${altura * .44} Q ${largura * .72} ${altura * .32} ${largura * .9} ${altura * .44} L ${largura * .9} ${altura * .57} L ${largura * .55} ${altura * .57} Z`),
-              retangulo(largura * .63, altura * .63, largura * .17, altura * .1, 5), circulo(largura * .54, altura * .81, altura * .07), circulo(largura * .9, altura * .81, altura * .07)
+              `<ellipse class="guide-solid" cx="${rostoX}" cy="${rostoY}" rx="${largura * .18}" ry="${altura * .27}"/>`,
+              retangulo(largura * .55, altura * .39, largura * .36, altura * .22, 8)
             ].join('');
             break;
           }
@@ -644,6 +653,8 @@
           : 'Permita o acesso à câmera para começar a vistoria.';
         desenharGuia();
         atualizarRoteiro(0);
+        if (streamAtual && modoCameraAtual !== modoCameraDaEtapa()) void ativarCamera(modoCameraDaEtapa());
+        else if (!streamAtual) modoCameraAtual = modoCameraDaEtapa();
         if (capturaAtual()) exibirCaptura(capturaAtual());
         else {
           limparPrevia();
@@ -653,18 +664,31 @@
         ui.stepTitle.focus({ preventScroll: true });
       }
 
-      async function ativarCamera() {
+      async function ativarCamera(modoSolicitado = modoCameraAtual || modoCameraDaEtapa()) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           ui.cameraError.textContent = 'Este navegador não permite acesso à câmera. Abra a página em HTTPS ou em localhost e tente novamente.';
           return;
         }
+        const solicitacaoAtual = ++solicitacaoCamera;
+        if (streamAtual) streamAtual.getTracks().forEach((trilha) => trilha.stop());
+        streamAtual = null;
+        ui.cameraFeed.srcObject = null;
+        ui.cameraFeed.dataset.facingMode = modoSolicitado;
+        modoCameraAtual = modoSolicitado;
         ui.startCamera.disabled = true;
+        ui.cameraSwitch.disabled = true;
+        ui.cameraEmpty.hidden = false;
         ui.cameraError.textContent = 'Aguardando permissão para usar a câmera…';
         try {
-          streamAtual = await navigator.mediaDevices.getUserMedia({
+          const novoStream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+            video: { facingMode: modoSolicitado, width: { ideal: 1920 }, height: { ideal: 1080 } }
           });
+          if (solicitacaoAtual !== solicitacaoCamera) {
+            novoStream.getTracks().forEach((trilha) => trilha.stop());
+            return;
+          }
+          streamAtual = novoStream;
           ui.cameraFeed.srcObject = streamAtual;
           ui.cameraFeed.hidden = false;
           ui.cameraEmpty.hidden = true;
@@ -673,6 +697,7 @@
           atualizarBotoes();
           atualizarOrientacao();
         } catch (erro) {
+          if (solicitacaoAtual !== solicitacaoCamera) return;
           const mensagens = {
             NotAllowedError: 'A permissão da câmera foi bloqueada. Autorize o acesso nas configurações do navegador.',
             NotFoundError: 'Não encontramos uma câmera disponível neste aparelho.',
@@ -681,6 +706,18 @@
           };
           ui.cameraError.textContent = mensagens[erro.name] || 'Não foi possível abrir a câmera. Verifique a permissão e tente novamente.';
           ui.startCamera.disabled = false;
+          atualizarBotoes();
+        }
+      }
+
+      async function virarCamera() {
+        if (fluxoCaptura === 'recording') return;
+        const modoSolicitado = (modoCameraAtual || modoCameraDaEtapa()) === 'user' ? 'environment' : 'user';
+        modoCameraAtual = modoSolicitado;
+        if (streamAtual) await ativarCamera(modoSolicitado);
+        else {
+          ui.cameraFeed.dataset.facingMode = modoSolicitado;
+          atualizarBotoes();
         }
       }
 
@@ -735,7 +772,8 @@
         const canvas = document.createElement('canvas');
         canvas.width = ui.cameraFeed.videoWidth;
         canvas.height = ui.cameraFeed.videoHeight;
-        canvas.getContext('2d').drawImage(ui.cameraFeed, 0, 0, canvas.width, canvas.height);
+        const contexto = canvas.getContext('2d');
+        contexto.drawImage(ui.cameraFeed, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
           if (!blob) {
             ui.cameraError.textContent = 'Não foi possível preparar a foto. Tente capturar novamente.';
@@ -876,12 +914,15 @@
       }
 
       function pararCamera() {
+        solicitacaoCamera += 1;
         if (streamAtual) streamAtual.getTracks().forEach((trilha) => trilha.stop());
         streamAtual = null;
+        modoCameraAtual = null;
         ui.cameraFeed.srcObject = null;
       }
 
       ui.startCamera.addEventListener('click', ativarCamera);
+      ui.cameraSwitch.addEventListener('click', virarCamera);
       ui.beginInspection.addEventListener('click', async () => {
         ui.beginInspection.disabled = true;
         ui.welcomeError.textContent = '';
