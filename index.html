@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f1e9">
+  <meta name="description" content="Faça a vistoria do seu veículo pelo celular, etapa por etapa.">
+  <title>Autovistoria | Vistoria guiada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f1e9;
+      --white: #fffefa;
+      --ink: #1d2925;
+      --muted: #66716b;
+      --line: #d9ddd4;
+      --green: #164b3b;
+      --green-deep: #10392e;
+      --lime: #d6f36a;
+      --amber: #f3bb57;
+      --red: #a9362e;
+      --mono: "DM Mono", "Courier New", monospace;
+      --sans: "DM Sans", "Segoe UI", sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#173c2c12 .7px, transparent .7px);
+      background-size: 13px 13px;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #e1a943; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .page-shell { width: min(1120px, 100%); margin: 0 auto; padding: 0 16px calc(28px + var(--safe-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 65px; border-bottom: 1px solid #cdd2c8; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; }
+    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px 3px 9px 3px; background: var(--green); color: var(--lime); font-family: var(--mono); font-size: 13px; }
+    .secure-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .secure-dot { width: 8px; height: 8px; border-radius: 50%; background: #4a9b70; box-shadow: 0 0 0 3px #4a9b7020; }
+
+    .vehicle-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 16px; }
+    .vehicle-copy { min-width: 0; }
+    .eyebrow { margin: 0 0 4px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    .vehicle-name { margin: 0; overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .plate { flex: 0 0 auto; min-width: 94px; padding: 7px 10px 6px; border: 2px solid #26332f; border-radius: 5px; background: #fff; text-align: center; }
+    .plate-label { display: block; color: #53615b; font-family: var(--mono); font-size: 8px; line-height: 1.1; text-transform: uppercase; }
+    .plate-value { display: block; margin-top: 2px; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .02em; }
+
+    .progress-block { margin-bottom: 19px; }
+    .progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .step-count { font-family: var(--mono); font-size: 11px; font-weight: 500; }
+    .progress-copy { color: var(--muted); font-size: 11px; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 999px; background: #d4d8cf; }
+    .progress-fill { width: 3.7%; height: 100%; border-radius: inherit; background: var(--green); transition: width 280ms ease; }
+
+    .work-area { display: grid; gap: 18px; }
+    .step-panel { padding: 2px 0 0; animation: rise-in 360ms ease both; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .step-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--green); font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; }
+    .step-kicker::before { width: 18px; height: 2px; background: var(--amber); content: ""; }
+    h1 { max-width: 670px; margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: 800; line-height: 1.08; }
+    .instruction { position: relative; margin: 14px 0 16px; padding: 13px 14px 13px 17px; border-left: 4px solid var(--amber); background: #fffefa; font-size: 14px; font-weight: 600; line-height: 1.5; }
+    .instruction::after { position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 13px solid var(--paper); border-left: 13px solid transparent; content: ""; }
+    .capture-type { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .type-mark { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 5px; background: #e1e6db; color: var(--green); font-size: 11px; }
+
+    .camera-column { min-width: 0; }
+    .camera-stage { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid #202c28; border-radius: 9px; background: #17211e; isolation: isolate; }
+    .camera-stage[data-orientation="vertical"] { width: min(100%, 440px); margin-inline: auto; aspect-ratio: 3 / 4; }
+    .camera-stage video, .camera-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #camera-feed { transform: none; }
+    #review-feed { z-index: 1; background: #101714; object-fit: contain; }
+    #photo-preview { z-index: 1; background: #101714; object-fit: contain; }
+    .camera-empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; color: #e5e9df; text-align: center; }
+    .camera-empty strong { font-size: 14px; }
+    .camera-empty span { max-width: 260px; color: #aeb8b0; font-size: 12px; line-height: 1.45; }
+    .lens-mark { position: relative; width: 46px; height: 46px; border: 1px solid #aeb8b077; border-radius: 50%; }
+    .lens-mark::before, .lens-mark::after { position: absolute; content: ""; }
+    .lens-mark::before { inset: 9px; border: 1px solid #d6f36a; border-radius: 50%; }
+    .lens-mark::after { top: -4px; left: 18px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: #aeb8b0; }
+    .guide-frame { position: absolute; z-index: 2; inset: 8%; border: 1px dashed #eef4dfd9; border-radius: 7px; pointer-events: none; box-shadow: 0 0 0 999px #10171416; }
+    .guide-frame::before, .guide-frame::after { position: absolute; width: 15px; height: 15px; border-color: var(--lime); border-style: solid; content: ""; }
+    .guide-frame::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .guide-frame::after { right: -2px; bottom: -2px; border-width: 0 2px 2px 0; }
+    .frame-label { position: absolute; z-index: 2; bottom: calc(8% + 10px); left: 50%; max-width: 85%; padding: 6px 9px; transform: translateX(-50%); border: 1px solid #ffffff3d; border-radius: 4px; background: #10251cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-align: center; white-space: nowrap; }
+    .live-badge { position: absolute; z-index: 3; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #ffffff35; border-radius: 4px; background: #11221cbd; color: #fff; font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
+    .live-badge::before { width: 6px; height: 6px; border-radius: 50%; background: #ff765e; content: ""; }
+    .live-badge.recording::before { animation: pulse 900ms ease infinite alternate; }
+    @keyframes pulse { to { opacity: .25; } }
+    .timer { position: absolute; z-index: 3; top: 11px; right: 12px; padding: 5px 8px; border-radius: 4px; background: #101714c9; color: #fff; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .orientation-alert { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 24px; background: #14251feF; color: #fff; text-align: center; }
+    .orientation-glyph { display: grid; width: 60px; height: 60px; place-items: center; border: 2px solid var(--lime); border-radius: 17px 7px 17px 7px; color: var(--lime); font-size: 34px; line-height: 1; }
+    .orientation-alert strong { color: var(--lime); font-size: 24px; line-height: 1.05; }
+    .orientation-alert span:last-child { max-width: 265px; color: #e2e8de; font-size: 13px; line-height: 1.4; }
+    .orientation-warning { margin: 0 0 10px; padding: 13px 15px; border: 1px solid #e4ad43; border-radius: 7px; background: #fff3d4; color: #593c0a; font-size: 14px; font-weight: 800; text-align: center; }
+
+    .camera-error { min-height: 18px; margin: 9px 1px 0; color: var(--red); font-size: 12px; line-height: 1.45; }
+    .quality-message { display: flex; align-items: flex-start; gap: 9px; margin-top: 11px; padding: 11px 12px; border-radius: 6px; background: #e7f2e6; color: #204b36; font-size: 12px; font-weight: 600; line-height: 1.45; }
+    .quality-message.bad { background: #fae8e3; color: #7d2c24; }
+    .quality-symbol { display: grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: currentColor; color: white; font-size: 11px; }
+    .quality-message.bad .quality-symbol { background: #a9362e; }
+
+    .video-guide { margin: 12px 0 0; padding: 13px; border: 1px solid #d5dacd; border-radius: 7px; background: #fffefa; }
+    .guide-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .guide-heading strong { font-size: 12px; }
+    .guide-heading span { color: var(--muted); font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
+    .guide-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .guide-item { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-height: 34px; padding: 5px 7px; border-radius: 4px; color: #68736c; font-size: 11px; line-height: 1.3; }
+    .guide-item.active { background: #eaf3d6; color: var(--green-deep); font-weight: 700; }
+    .guide-item.done { color: #3c7659; }
+    .guide-num { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid #d2d8cd; border-radius: 50%; font-family: var(--mono); font-size: 9px; }
+    .guide-item.active .guide-num { border-color: var(--green); background: var(--green); color: white; }
+    .guide-time { font-family: var(--mono); font-size: 9px; }
+
+    .control-row { display: flex; align-items: stretch; gap: 9px; margin-top: 12px; }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 800; transition: background 140ms ease, transform 140ms ease, opacity 140ms ease; }
+    .button:active:not(:disabled) { transform: translateY(1px); }
+    .button:disabled { cursor: not-allowed; opacity: .42; }
+    .button-primary { flex: 1; background: var(--green); color: #fff; }
+    .button-primary:hover:not(:disabled) { background: var(--green-deep); }
+    .button-accent { flex: 1; background: var(--lime); color: #1e3028; }
+    .button-accent:hover:not(:disabled) { background: #c9e45c; }
+    .button-secondary { border-color: #bdc5b9; background: #fffefa; color: var(--ink); }
+    .button-secondary:hover:not(:disabled) { background: #f7f8f2; }
+    .button-danger { flex: 1; background: #a9362e; color: #fff; }
+    .button-mark { display: grid; width: 17px; height: 17px; place-items: center; border: 1.5px solid currentColor; border-radius: 4px; font-size: 10px; }
+    .button-mark.round { border-radius: 50%; background: currentColor; box-shadow: inset 0 0 0 4px #164b3b; }
+    .navigation-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .text-button { min-height: 38px; padding: 0 3px; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 11px; font-weight: 800; }
+    .text-button:disabled { color: #87918a; cursor: default; }
+    .text-button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .complete-screen { padding: 56px 10px; text-align: center; animation: rise-in 360ms ease both; }
+    .complete-mark { display: grid; width: 62px; height: 62px; margin: 0 auto 18px; place-items: center; border-radius: 20px 8px 20px 8px; background: var(--green); color: var(--lime); font-size: 30px; }
+    .complete-screen h1 { margin: 0 auto; }
+    .complete-screen p { max-width: 420px; margin: 12px auto 22px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .complete-count { display: inline-block; margin-bottom: 22px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); font-family: var(--mono); font-size: 11px; }
+    .privacy-note { margin: 13px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .page-footer { margin-top: 23px; color: #78827b; font-size: 10px; text-align: center; }
+
+    @media (min-width: 760px) {
+      .page-shell { padding-inline: 32px; }
+      .topbar { min-height: 76px; }
+      .vehicle-strip { padding: 21px 0 17px; }
+      .vehicle-name { font-size: 17px; }
+      .progress-block { margin-bottom: 27px; }
+      .work-area { grid-template-columns: minmax(280px, .84fr) minmax(360px, 1.16fr); align-items: start; gap: 38px; }
+      .step-panel { padding-top: 14px; }
+      h1 { font-size: 36px; }
+      .instruction { margin: 18px 0; padding: 16px 17px 16px 19px; font-size: 15px; }
+      .camera-stage[data-orientation="vertical"] { width: min(100%, 400px); }
+      .video-guide { margin-top: 15px; padding: 15px; }
+      .control-row { margin-top: 15px; }
+      .navigation-row { margin-top: 21px; padding-top: 15px; }
+      .page-footer { margin-top: 27px; text-align: right; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Autovistoria">
+        <span class="brand-mark" aria-hidden="true">AV</span>
+        <span>Autovistoria</span>
+      </a>
+      <span class="secure-note"><span class="secure-dot" aria-hidden="true"></span> Sessão de vistoria</span>
+    </header>
+
+    <section class="vehicle-strip" aria-label="Dados do veículo e cliente">
+      <div class="vehicle-copy">
+        <p class="eyebrow">Vistoria em andamento</p>
+        <p class="vehicle-name" id="client-name">Cliente</p>
+      </div>
+      <div class="plate" aria-label="Placa do veículo">
+        <span class="plate-label">Placa</span>
+        <span class="plate-value" id="vehicle-plate">Não informada</span>
+      </div>
+    </section>
+
+    <main>
+      <div id="inspection-screen">
+        <section class="progress-block" aria-label="Progresso da vistoria">
+          <div class="progress-meta">
+            <span class="step-count" id="step-count">Etapa 01 de 27</span>
+            <span class="progress-copy" id="progress-copy">0 de 27 registros</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Progresso da vistoria" aria-valuemin="0" aria-valuemax="27" aria-valuenow="1" id="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </section>
+
+        <div class="work-area" id="work-area">
+          <section class="step-panel" aria-labelledby="step-title">
+            <p class="step-kicker" id="step-kicker">Registro fotográfico</p>
+            <h1 id="step-title">Carregando etapa</h1>
+            <p class="instruction" id="step-instruction"></p>
+            <p class="capture-type"><span class="type-mark" id="type-mark" aria-hidden="true">F</span><span id="type-label">Foto</span></p>
+
+            <div id="orientation-warning" class="orientation-warning" role="alert" hidden></div>
+            <div id="quality-message" class="quality-message" role="status" hidden>
+              <span class="quality-symbol" aria-hidden="true">!</span>
+              <span id="quality-copy"></span>
+            </div>
+            <div id="video-guide" class="video-guide" hidden>
+              <div class="guide-heading">
+                <strong id="guide-current-title">Roteiro da gravação</strong>
+                <span>6 segundos por etapa</span>
+              </div>
+              <ol class="guide-list" id="guide-list"></ol>
+            </div>
+
+            <div class="navigation-row">
+              <button class="text-button" id="previous-button" type="button">← Etapa anterior</button>
+              <button class="text-button" id="next-button" type="button" hidden>Próxima etapa →</button>
+            </div>
+          </section>
+
+          <section class="camera-column" aria-label="Câmera e captura">
+            <div class="camera-stage" id="camera-stage" data-orientation="vertical">
+              <video id="camera-feed" autoplay muted playsinline aria-label="Imagem ao vivo da câmera traseira"></video>
+              <img id="photo-preview" alt="Prévia da foto capturada" hidden>
+              <video id="review-feed" controls playsinline aria-label="Prévia do vídeo gravado" hidden></video>
+              <div class="camera-empty" id="camera-empty">
+                <span class="lens-mark" aria-hidden="true"></span>
+                <strong>Câmera ainda não ativada</strong>
+                <span>Permita o acesso à câmera para começar a vistoria.</span>
+              </div>
+              <div class="guide-frame" id="guide-frame" aria-hidden="true"></div>
+              <span class="frame-label" id="frame-label">Enquadre o veículo dentro da moldura</span>
+              <span class="live-badge" id="live-badge" hidden>Ao vivo</span>
+              <span class="timer" id="recording-timer" hidden>00:00</span>
+              <div class="orientation-alert" id="orientation-alert" role="alert" hidden>
+                <span class="orientation-glyph" aria-hidden="true">↻</span>
+                <strong>Gire o celular</strong>
+                <span id="orientation-copy">Use a posição indicada para esta etapa.</span>
+              </div>
+            </div>
+            <p class="camera-error" id="camera-error" role="status" aria-live="polite"></p>
+
+            <div class="control-row" id="camera-controls">
+              <button class="button button-primary" id="start-camera-button" type="button">
+                <span class="button-mark" aria-hidden="true">◉</span> Ativar câmera
+              </button>
+              <button class="button button-accent" id="capture-button" type="button" hidden disabled>
+                <span class="button-mark round" aria-hidden="true"></span> Capturar foto
+              </button>
+              <button class="button button-danger" id="start-recording-button" type="button" hidden disabled>
+                <span class="button-mark round" aria-hidden="true"></span> Iniciar vídeo
+              </button>
+              <button class="button button-danger" id="stop-recording-button" type="button" hidden>
+                <span class="button-mark" aria-hidden="true">■</span> Encerrar vídeo
+              </button>
+              <button class="button button-secondary" id="retake-button" type="button" hidden>Refazer</button>
+              <button class="button button-primary" id="accept-button" type="button" hidden>
+                Usar e avançar <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <p class="privacy-note">Cada captura aprovada é enviada ao armazenamento da vistoria antes de avançar.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="complete-screen" id="complete-screen" hidden aria-live="polite">
+        <span class="complete-mark" aria-hidden="true">✓</span>
+        <p class="step-kicker">Vistoria concluída</p>
+        <h1>Todos os registros foram feitos.</h1>
+        <p>As capturas desta vistoria estão prontas para a próxima etapa de envio.</p>
+        <span class="complete-count" id="complete-count">27 registros preparados</span><br>
+        <a class="button button-accent" id="consultant-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          Avisar Consultor no WhatsApp <span aria-hidden="true">→</span>
+        </a>
+        <button class="button button-secondary" id="review-button" type="button">Revisar última etapa</button>
+      </section>
+    </main>
+    <footer class="page-footer">Autovistoria guiada · <span id="footer-plate"></span></footer>
+  </div>
+
+  <script src="./etapas.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const SUPABASE_URL = 'https://nrxjuvwxojieaxthsgdk.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_L5jTOwVtFG0mMJj4uvRucg_bCJ5RjfH';
+      const SUPABASE_BUCKET = 'vistorias';
+      const NOMES_ARQUIVOS = [
+        'selfie', 'frente_reta', 'traseira_reta', 'lateral_direita', 'lateral_esquerda',
+        'diagonal_traseira_esquerda', 'diagonal_traseira_direita', 'diagonal_dianteira_direita',
+        'diagonal_dianteira_esquerda', 'capa_retrovisor_direito', 'capa_retrovisor_esquerdo',
+        'espelho_retrovisor_direito', 'espelho_retrovisor_esquerdo', 'parabrisa_fora',
+        'vidro_traseiro_fora', 'painel_parabrisa_dentro', 'vidro_traseiro_dentro',
+        'quilometragem', 'console_cambio', 'estepe', 'chassi', 'lanterna_traseira_esquerda',
+        'lanterna_traseira_direita', 'farol_direito', 'farol_esquerdo', 'motor', 'video'
+      ];
+      const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const etapas = ETAPAS_VISTORIA;
+      const roteiroVideo = [
+        { titulo: 'Painel e quilometragem', detalhe: 'Filme o painel aceso e mostre a quilometragem.' },
+        { titulo: 'Volta ao redor do veículo', detalhe: 'Afaste-se 1 metro e filme a lateral esquerda, traseira, lateral direita e frente.' },
+        { titulo: 'Motor funcionando', detalhe: 'Aproxime-se e filme o motor ligado.' },
+        { titulo: 'Número do chassi', detalhe: 'Termine aproximando a câmera do número do chassi.' }
+      ];
+      const parametros = new URLSearchParams(window.location.search);
+      const vistoria = {
+        placa: (parametros.get('placa') || '').trim().toUpperCase(),
+        cliente: (parametros.get('cliente') || '').trim(),
+        data: new Date().toISOString(),
+        capturas: Array(etapas.length).fill(null)
+      };
+
+      const elemento = (id) => document.getElementById(id);
+      const ui = {
+        clientName: elemento('client-name'), vehiclePlate: elemento('vehicle-plate'), footerPlate: elemento('footer-plate'),
+        inspectionScreen: elemento('inspection-screen'), completeScreen: elemento('complete-screen'), workArea: elemento('work-area'),
+        stepCount: elemento('step-count'), progressCopy: elemento('progress-copy'), progressTrack: elemento('progress-track'), progressFill: elemento('progress-fill'),
+        stepKicker: elemento('step-kicker'), stepTitle: elemento('step-title'), instruction: elemento('step-instruction'), typeMark: elemento('type-mark'), typeLabel: elemento('type-label'),
+        orientationWarning: elemento('orientation-warning'), orientationAlert: elemento('orientation-alert'), orientationCopy: elemento('orientation-copy'),
+        qualityMessage: elemento('quality-message'), qualityCopy: elemento('quality-copy'), cameraStage: elemento('camera-stage'), cameraFeed: elemento('camera-feed'),
+        photoPreview: elemento('photo-preview'), reviewFeed: elemento('review-feed'), cameraEmpty: elemento('camera-empty'), guideFrame: elemento('guide-frame'), frameLabel: elemento('frame-label'),
+        liveBadge: elemento('live-badge'), recordingTimer: elemento('recording-timer'), cameraError: elemento('camera-error'), videoGuide: elemento('video-guide'),
+        guideCurrentTitle: elemento('guide-current-title'), guideList: elemento('guide-list'), startCamera: elemento('start-camera-button'), capture: elemento('capture-button'),
+        startRecording: elemento('start-recording-button'), stopRecording: elemento('stop-recording-button'), retake: elemento('retake-button'), accept: elemento('accept-button'),
+        previous: elemento('previous-button'), next: elemento('next-button'), completeCount: elemento('complete-count'),
+        consultantWhatsapp: elemento('consultant-whatsapp'), review: elemento('review-button')
+      };
+
+      let etapaAtual = 0;
+      let fluxoCaptura = 'live';
+      let streamAtual = null;
+      let gravador = null;
+      let partesVideo = [];
+      let intervaloGravacao = null;
+      let instanteInicio = 0;
+      let orientacaoCorreta = false;
+      let envioEmAndamento = false;
+
+      ui.clientName.textContent = vistoria.cliente || 'Cliente não informado';
+      ui.vehiclePlate.textContent = vistoria.placa || 'Não informada';
+      ui.footerPlate.textContent = vistoria.placa ? `Placa ${vistoria.placa}` : 'Vistoria pelo celular';
+
+      function etapa() { return etapas[etapaAtual]; }
+      function capturaAtual() { return vistoria.capturas[etapaAtual]; }
+      function formatoTempo(segundos) {
+        const minutos = Math.floor(segundos / 60).toString().padStart(2, '0');
+        const restante = (segundos % 60).toString().padStart(2, '0');
+        return `${minutos}:${restante}`;
+      }
+
+      function medirOrientacao() {
+        const tipoTela = window.screen && window.screen.orientation && window.screen.orientation.type;
+        if (tipoTela) return tipoTela.startsWith('portrait') ? 'vertical' : 'horizontal';
+        return window.innerHeight >= window.innerWidth ? 'vertical' : 'horizontal';
+      }
+
+      function atualizarOrientacao() {
+        const esperada = etapa().orientacao;
+        orientacaoCorreta = medirOrientacao() === esperada;
+        const nomeOrientacao = esperada === 'vertical' ? 'vertical (retrato)' : 'horizontal (paisagem)';
+        ui.cameraStage.dataset.orientation = esperada;
+        ui.orientationAlert.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
+        ui.orientationWarning.hidden = orientacaoCorreta || fluxoCaptura !== 'live';
+        ui.orientationCopy.textContent = `Esta etapa precisa ser feita na posição ${nomeOrientacao}. Gire o aparelho para continuar.`;
+        ui.orientationWarning.textContent = `Gire o celular para ${esperada === 'vertical' ? 'a posição vertical' : 'a posição horizontal'} para liberar a captura.`;
+        atualizarBotoes();
+      }
+
+      function atualizarBotoes() {
+        const temCamera = Boolean(streamAtual);
+        const emRevisao = fluxoCaptura === 'review';
+        const gravando = fluxoCaptura === 'recording';
+        const captura = capturaAtual();
+        const etapaVideo = etapa().tipo === 'video';
+
+        ui.startCamera.hidden = temCamera || emRevisao;
+        ui.capture.hidden = !temCamera || emRevisao || etapaVideo || gravando;
+        ui.capture.disabled = !orientacaoCorreta || gravando;
+        ui.startRecording.hidden = !temCamera || emRevisao || !etapaVideo || gravando;
+        ui.startRecording.disabled = !orientacaoCorreta || !window.MediaRecorder;
+        ui.stopRecording.hidden = !gravando;
+        ui.retake.hidden = !emRevisao;
+        ui.accept.hidden = !emRevisao || !captura || !captura.valida;
+        ui.accept.disabled = envioEmAndamento;
+        ui.previous.disabled = etapaAtual === 0 || gravando || envioEmAndamento;
+        ui.next.hidden = !captura || gravando;
+        ui.next.disabled = !captura || !captura.valida || gravando || envioEmAndamento;
+        ui.guideFrame.hidden = !temCamera || emRevisao;
+        ui.frameLabel.hidden = !temCamera || emRevisao;
+        ui.liveBadge.hidden = !temCamera || emRevisao;
+        ui.recordingTimer.hidden = !gravando;
+        ui.liveBadge.classList.toggle('recording', gravando);
+        ui.liveBadge.textContent = gravando ? 'Gravando' : 'Ao vivo';
+      }
+
+      function atualizarRoteiro(segundos = 0) {
+        const indiceAtivo = Math.min(Math.floor(segundos / 6), roteiroVideo.length - 1);
+        ui.guideCurrentTitle.textContent = roteiroVideo[indiceAtivo].titulo;
+        ui.guideList.replaceChildren();
+        roteiroVideo.forEach((item, indice) => {
+          const linha = document.createElement('li');
+          linha.className = 'guide-item';
+          if (indice === indiceAtivo) linha.classList.add('active');
+          if (indice < indiceAtivo) linha.classList.add('done');
+          const numero = document.createElement('span');
+          numero.className = 'guide-num';
+          numero.textContent = String(indice + 1).padStart(2, '0');
+          const texto = document.createElement('span');
+          texto.textContent = item.titulo;
+          const tempo = document.createElement('span');
+          tempo.className = 'guide-time';
+          tempo.textContent = `${String(indice * 6).padStart(2, '0')}–${String(indice * 6 + 5).padStart(2, '0')}s`;
+          linha.append(numero, texto, tempo);
+          ui.guideList.append(linha);
+        });
+      }
+
+      function exibirCaptura(captura) {
+        fluxoCaptura = 'review';
+        ui.cameraEmpty.hidden = true;
+        ui.cameraFeed.hidden = true;
+        ui.photoPreview.hidden = captura.tipo !== 'foto';
+        ui.reviewFeed.hidden = captura.tipo !== 'video';
+        if (captura.tipo === 'foto') {
+          ui.photoPreview.src = captura.url;
+          ui.qualityMessage.hidden = false;
+          ui.qualityMessage.classList.toggle('bad', !captura.valida);
+          ui.qualityCopy.textContent = captura.valida
+            ? 'Imagem com iluminação e nitidez adequadas. Você pode usar esta foto ou refazer.'
+            : captura.motivo;
+        } else {
+          ui.reviewFeed.src = captura.url;
+          ui.reviewFeed.load();
+          ui.qualityMessage.hidden = false;
+          ui.qualityMessage.classList.remove('bad');
+          ui.qualityCopy.textContent = 'Vídeo gravado. Confira a prévia ou refaça a gravação.';
+        }
+        atualizarBotoes();
+        atualizarOrientacao();
+      }
+
+      function limparPrevia() {
+        ui.photoPreview.removeAttribute('src');
+        ui.reviewFeed.pause();
+        ui.reviewFeed.removeAttribute('src');
+        ui.reviewFeed.load();
+        ui.photoPreview.hidden = true;
+        ui.reviewFeed.hidden = true;
+        ui.cameraFeed.hidden = false;
+        ui.qualityMessage.hidden = true;
+        ui.qualityMessage.classList.remove('bad');
+        ui.cameraEmpty.hidden = Boolean(streamAtual);
+        fluxoCaptura = 'live';
+      }
+
+      function renderizarEtapa() {
+        const atual = etapa();
+        const numero = String(atual.id).padStart(2, '0');
+        const totalFeitas = vistoria.capturas.filter(Boolean).length;
+        ui.stepCount.textContent = `Etapa ${numero} de ${etapas.length}`;
+        ui.progressCopy.textContent = `${totalFeitas} de ${etapas.length} registros`;
+        ui.progressFill.style.width = `${(atual.id / etapas.length) * 100}%`;
+        ui.progressTrack.setAttribute('aria-valuenow', String(atual.id));
+        ui.stepKicker.textContent = atual.tipo === 'video' ? 'Registro em vídeo' : 'Registro fotográfico';
+        ui.stepTitle.textContent = atual.titulo;
+        ui.instruction.textContent = atual.instrucao;
+        ui.typeMark.textContent = atual.tipo === 'video' ? 'V' : 'F';
+        ui.typeLabel.textContent = atual.tipo === 'video' ? 'Vídeo' : 'Foto';
+        ui.videoGuide.hidden = atual.tipo !== 'video';
+        ui.next.textContent = atual.id === etapas.length ? 'Concluir vistoria →' : 'Próxima etapa →';
+        ui.cameraError.textContent = '';
+        ui.cameraEmpty.querySelector('strong').textContent = streamAtual ? 'Câmera pronta' : 'Câmera ainda não ativada';
+        ui.cameraEmpty.querySelector('span').textContent = streamAtual
+          ? 'Posicione o veículo dentro da moldura tracejada.'
+          : 'Permita o acesso à câmera para começar a vistoria.';
+        atualizarRoteiro(0);
+        if (capturaAtual()) exibirCaptura(capturaAtual());
+        else {
+          limparPrevia();
+          atualizarBotoes();
+          atualizarOrientacao();
+        }
+        ui.stepTitle.focus({ preventScroll: true });
+      }
+
+      async function ativarCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          ui.cameraError.textContent = 'Este navegador não permite acesso à câmera. Abra a página em HTTPS ou em localhost e tente novamente.';
+          return;
+        }
+        ui.startCamera.disabled = true;
+        ui.cameraError.textContent = 'Aguardando permissão para usar a câmera…';
+        try {
+          streamAtual = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          });
+          ui.cameraFeed.srcObject = streamAtual;
+          ui.cameraFeed.hidden = false;
+          ui.cameraEmpty.hidden = true;
+          ui.cameraError.textContent = '';
+          await ui.cameraFeed.play();
+          atualizarBotoes();
+          atualizarOrientacao();
+        } catch (erro) {
+          const mensagens = {
+            NotAllowedError: 'A permissão da câmera foi bloqueada. Autorize o acesso nas configurações do navegador.',
+            NotFoundError: 'Não encontramos uma câmera disponível neste aparelho.',
+            NotReadableError: 'A câmera está em uso por outro aplicativo. Feche-o e tente novamente.',
+            SecurityError: 'O acesso à câmera exige uma conexão segura (HTTPS ou localhost).'
+          };
+          ui.cameraError.textContent = mensagens[erro.name] || 'Não foi possível abrir a câmera. Verifique a permissão e tente novamente.';
+          ui.startCamera.disabled = false;
+        }
+      }
+
+      function obterAnalise(canvas) {
+        const largura = 160;
+        const altura = Math.max(90, Math.round(largura * canvas.height / canvas.width));
+        const amostra = document.createElement('canvas');
+        amostra.width = largura;
+        amostra.height = altura;
+        const contexto = amostra.getContext('2d', { willReadFrequently: true });
+        contexto.drawImage(canvas, 0, 0, largura, altura);
+        const pixels = contexto.getImageData(0, 0, largura, altura).data;
+        const cinza = new Float32Array(largura * altura);
+        let brilhoTotal = 0;
+        for (let indice = 0, pixel = 0; indice < pixels.length; indice += 4, pixel += 1) {
+          const valor = pixels[indice] * .299 + pixels[indice + 1] * .587 + pixels[indice + 2] * .114;
+          cinza[pixel] = valor;
+          brilhoTotal += valor;
+        }
+        let soma = 0;
+        let somaQuadrados = 0;
+        let amostras = 0;
+        for (let y = 1; y < altura - 1; y += 1) {
+          for (let x = 1; x < largura - 1; x += 1) {
+            const posicao = y * largura + x;
+            const laplaciano = cinza[posicao - largura] + cinza[posicao + largura] + cinza[posicao - 1] + cinza[posicao + 1] - 4 * cinza[posicao];
+            soma += laplaciano;
+            somaQuadrados += laplaciano * laplaciano;
+            amostras += 1;
+          }
+        }
+        const mediaLaplaciano = soma / amostras;
+        const varianciaNitidez = somaQuadrados / amostras - mediaLaplaciano * mediaLaplaciano;
+        const brilhoMedio = brilhoTotal / (largura * altura);
+        return { brilhoMedio, varianciaNitidez };
+      }
+
+      function analisarFoto(canvas) {
+        const analise = obterAnalise(canvas);
+        const motivos = [];
+        if (analise.brilhoMedio < 38) motivos.push('A imagem está muito escura. Procure mais luz e tente novamente.');
+        if (analise.varianciaNitidez < 24) motivos.push('A imagem parece borrada. Segure o celular firme e tente novamente.');
+        return {
+          ...analise,
+          valida: motivos.length === 0,
+          motivo: motivos.length ? motivos.join(' ') : 'Imagem capturada.'
+        };
+      }
+
+      function capturarFoto() {
+        if (!orientacaoCorreta || !streamAtual || ui.cameraFeed.readyState < 2) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = ui.cameraFeed.videoWidth;
+        canvas.height = ui.cameraFeed.videoHeight;
+        canvas.getContext('2d').drawImage(ui.cameraFeed, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            ui.cameraError.textContent = 'Não foi possível preparar a foto. Tente capturar novamente.';
+            return;
+          }
+          const analise = analisarFoto(canvas);
+          const url = URL.createObjectURL(blob);
+          const anterior = capturaAtual();
+          if (anterior) URL.revokeObjectURL(anterior.url);
+          vistoria.capturas[etapaAtual] = { tipo: 'foto', blob, url, mimeType: blob.type || 'image/jpeg', ...analise };
+          exibirCaptura(capturaAtual());
+        }, 'image/jpeg', .92);
+      }
+
+      function iniciarGravacao() {
+        if (!orientacaoCorreta || !streamAtual || !window.MediaRecorder) return;
+        const formatos = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const mimeType = formatos.find((formato) => MediaRecorder.isTypeSupported(formato));
+        try {
+          gravador = mimeType ? new MediaRecorder(streamAtual, { mimeType }) : new MediaRecorder(streamAtual);
+        } catch (erro) {
+          ui.cameraError.textContent = 'Este navegador não conseguiu iniciar a gravação de vídeo.';
+          return;
+        }
+        partesVideo = [];
+        gravador.ondataavailable = (evento) => {
+          if (evento.data && evento.data.size) partesVideo.push(evento.data);
+        };
+        gravador.onerror = () => {
+          ui.cameraError.textContent = 'A gravação foi interrompida. Tente novamente.';
+          fluxoCaptura = 'live';
+          clearInterval(intervaloGravacao);
+          atualizarBotoes();
+        };
+        gravador.onstop = () => {
+          clearInterval(intervaloGravacao);
+          ui.recordingTimer.textContent = formatoTempo(Math.floor((Date.now() - instanteInicio) / 1000));
+          const blob = new Blob(partesVideo, { type: gravador.mimeType || 'video/webm' });
+          const anterior = capturaAtual();
+          if (anterior) URL.revokeObjectURL(anterior.url);
+          vistoria.capturas[etapaAtual] = {
+            tipo: 'video', blob, url: URL.createObjectURL(blob), mimeType: blob.type,
+            duracaoSegundos: Math.floor((Date.now() - instanteInicio) / 1000), valida: blob.size > 0,
+            motivo: 'Vídeo gravado.'
+          };
+          if (!blob.size) {
+            ui.cameraError.textContent = 'O vídeo ficou vazio. Verifique a câmera e grave novamente.';
+            vistoria.capturas[etapaAtual].valida = false;
+          }
+          exibirCaptura(capturaAtual());
+        };
+        gravador.start(1000);
+        instanteInicio = Date.now();
+        fluxoCaptura = 'recording';
+        ui.cameraError.textContent = '';
+        atualizarRoteiro(0);
+        ui.recordingTimer.textContent = '00:00';
+        intervaloGravacao = window.setInterval(() => {
+          const segundos = Math.floor((Date.now() - instanteInicio) / 1000);
+          ui.recordingTimer.textContent = formatoTempo(segundos);
+          atualizarRoteiro(segundos);
+        }, 250);
+        atualizarBotoes();
+      }
+
+      function encerrarGravacao() {
+        if (gravador && gravador.state !== 'inactive') gravador.stop();
+      }
+
+      function caminhoSeguro(valor) {
+        return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'vistoria';
+      }
+
+      async function enviarCaptura(captura) {
+        if (captura.storagePath) return captura.storagePath;
+        if (!supabaseClient) throw new Error('A biblioteca Supabase não carregou. Verifique a conexão e tente novamente.');
+        const placaPasta = vistoria.placa.replace(/[^A-Z0-9]/g, '');
+        if (!placaPasta) throw new Error('A placa informada no link está inválida. Peça ao consultor um link atualizado.');
+
+        const numero = String(etapa().id).padStart(2, '0');
+        const nomeBase = NOMES_ARQUIVOS[etapaAtual];
+        const eVideo = captura.tipo === 'video';
+        const extensao = eVideo
+          ? (captura.mimeType.includes('mp4') ? 'mp4' : 'webm')
+          : 'jpg';
+        const caminho = `${placaPasta}/${numero}_${nomeBase}.${extensao}`;
+        const { error: erroArquivo } = await supabaseClient.storage
+          .from(SUPABASE_BUCKET)
+          .upload(caminho, captura.blob, {
+            cacheControl: '3600',
+            contentType: captura.mimeType || (eVideo ? 'video/webm' : 'image/jpeg'),
+            upsert: true
+          });
+        if (erroArquivo) throw erroArquivo;
+
+        const dados = JSON.stringify({ cliente: vistoria.cliente, placa: vistoria.placa, data: vistoria.data }, null, 2);
+        const { error: erroDados } = await supabaseClient.storage
+          .from(SUPABASE_BUCKET)
+          .upload(`${placaPasta}/dados.json`, new Blob([dados], { type: 'application/json' }), {
+            cacheControl: '3600', contentType: 'application/json', upsert: true
+          });
+        if (erroDados) throw erroDados;
+
+        captura.storagePath = caminho;
+        return caminho;
+      }
+
+      async function avancarEtapa() {
+        const captura = capturaAtual();
+        if (!captura || !captura.valida || envioEmAndamento) return;
+        envioEmAndamento = true;
+        ui.cameraError.textContent = 'Enviando captura para armazenamento seguro…';
+        atualizarBotoes();
+        try {
+          await enviarCaptura(captura);
+          ui.cameraError.textContent = 'Captura enviada com sucesso.';
+        } catch (erro) {
+          ui.cameraError.textContent = `Não foi possível enviar a captura. ${erro.message || 'Verifique sua conexão e tente novamente.'}`;
+          atualizarBotoes();
+          return;
+        } finally {
+          envioEmAndamento = false;
+          atualizarBotoes();
+        }
+
+        if (etapaAtual === etapas.length - 1) {
+          ui.inspectionScreen.hidden = true;
+          ui.completeScreen.hidden = false;
+          ui.completeCount.textContent = `${vistoria.capturas.filter(Boolean).length} registros preparados`;
+          const mensagem = `Olá, finalizei a vistoria do veículo ${vistoria.placa}. Pode conferir no seu painel.`;
+          ui.consultantWhatsapp.href = `https://wa.me/5586998482408?text=${encodeURIComponent(mensagem)}`;
+          ui.consultantWhatsapp.hidden = false;
+          pararCamera();
+          return;
+        }
+        etapaAtual += 1;
+        renderizarEtapa();
+      }
+
+      function pararCamera() {
+        if (streamAtual) streamAtual.getTracks().forEach((trilha) => trilha.stop());
+        streamAtual = null;
+        ui.cameraFeed.srcObject = null;
+      }
+
+      ui.startCamera.addEventListener('click', ativarCamera);
+      ui.capture.addEventListener('click', capturarFoto);
+      ui.startRecording.addEventListener('click', iniciarGravacao);
+      ui.stopRecording.addEventListener('click', encerrarGravacao);
+      ui.retake.addEventListener('click', () => {
+        const anterior = capturaAtual();
+        if (anterior) URL.revokeObjectURL(anterior.url);
+        vistoria.capturas[etapaAtual] = null;
+        ui.cameraError.textContent = '';
+        limparPrevia();
+        atualizarBotoes();
+        atualizarOrientacao();
+      });
+      ui.accept.addEventListener('click', avancarEtapa);
+      ui.next.addEventListener('click', avancarEtapa);
+      ui.previous.addEventListener('click', () => {
+        if (etapaAtual > 0 && fluxoCaptura !== 'recording' && !envioEmAndamento) {
+          etapaAtual -= 1;
+          renderizarEtapa();
+        }
+      });
+      ui.review.addEventListener('click', () => {
+        etapaAtual = etapas.length - 1;
+        ui.completeScreen.hidden = true;
+        ui.inspectionScreen.hidden = false;
+        renderizarEtapa();
+      });
+
+      window.addEventListener('resize', atualizarOrientacao);
+      window.addEventListener('orientationchange', atualizarOrientacao);
+      if (window.screen && window.screen.orientation) window.screen.orientation.addEventListener('change', atualizarOrientacao);
+      renderizarEtapa();
+    })();
+  </script>
+</body>
+</html>

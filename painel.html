@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f1e9">
+  <meta name="description" content="Painel de gerenciamento de autovistorias veiculares.">
+  <title>Painel | Autovistoria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f1e9;
+      --white: #fffefa;
+      --ink: #1d2925;
+      --muted: #66716b;
+      --line: #d9ddd4;
+      --green: #164b3b;
+      --green-deep: #10392e;
+      --lime: #d6f36a;
+      --amber: #f3bb57;
+      --red: #a9362e;
+      --mono: "DM Mono", "Courier New", monospace;
+      --sans: "DM Sans", "Segoe UI", sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#173c2c12 .7px, transparent .7px);
+      background-size: 13px 13px;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #e1a943; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .page-shell { width: min(1120px, 100%); margin: 0 auto; padding: 0 16px calc(28px + var(--safe-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 65px; border-bottom: 1px solid #cdd2c8; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; }
+    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px 3px 9px 3px; background: var(--green); color: var(--lime); font-family: var(--mono); font-size: 13px; }
+    .account-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .account-dot { width: 8px; height: 8px; border-radius: 50%; background: #4a9b70; box-shadow: 0 0 0 3px #4a9b7020; }
+    main { padding-top: 28px; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
+    .eyebrow { margin: 0 0 6px; color: var(--green); font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(26px, 6vw, 36px); font-weight: 800; line-height: 1.08; }
+    .heading-note { max-width: 280px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; border: 1px solid #d5dacd; border-radius: 7px; background: #e7e8df; }
+    .tab { min-height: 43px; padding: 0 12px; border: 0; border-radius: 4px; background: transparent; color: #5f6b64; cursor: pointer; font-size: 12px; font-weight: 800; text-align: center; }
+    .tab[aria-selected="true"] { background: var(--green); color: white; box-shadow: 0 2px 6px #173c2c24; }
+    .panel { margin-top: 16px; animation: enter 250ms ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 15px; }
+    .section-heading h2 { margin: 0; font-size: 17px; font-weight: 800; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .form-grid { display: grid; gap: 14px; }
+    .field { display: grid; gap: 7px; }
+    .field label { font-size: 12px; font-weight: 800; }
+    .field input, .search-input { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid #cbd1c7; border-radius: 5px; background: var(--white); color: var(--ink); font-size: 14px; }
+    .field input::placeholder, .search-input::placeholder { color: #89928c; }
+    .field-note { color: var(--muted); font-size: 10px; }
+    .link-output { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .output-label { display: block; margin-bottom: 8px; color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .link-box { display: flex; align-items: stretch; gap: 7px; }
+    .link-value { display: block; min-width: 0; flex: 1; overflow: hidden; padding: 13px 11px; border: 1px solid #ccd2c8; border-radius: 5px; background: #fff; color: var(--green-deep); font-family: var(--mono); font-size: 11px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 13px; }
+    .button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 800; transition: background 130ms ease, transform 130ms ease, opacity 130ms ease; }
+    .button:active:not(:disabled) { transform: translateY(1px); }
+    .button:disabled { cursor: not-allowed; opacity: .43; }
+    .button-dark { background: var(--green); color: white; }
+    .button-dark:hover:not(:disabled) { background: var(--green-deep); }
+    .button-whatsapp { background: #1b7b4d; color: white; }
+    .button-whatsapp:hover:not(:disabled) { background: #14683f; }
+    .button-light { border-color: #bdc5b9; background: var(--white); color: var(--ink); }
+    .button-light:hover:not(:disabled) { background: #f7f8f2; }
+    .button-small { min-height: 40px; padding: 0 12px; }
+    .button-icon { display: grid; width: 18px; height: 18px; place-items: center; border: 1.4px solid currentColor; border-radius: 4px; font-size: 10px; line-height: 1; }
+    .status { min-height: 18px; margin: 9px 0 0; color: var(--green); font-size: 11px; line-height: 1.4; }
+    .status.error { color: var(--red); }
+
+    .received-toolbar { display: grid; gap: 10px; margin: 0 0 13px; }
+    .search-wrap { position: relative; }
+    .search-input { min-height: 44px; padding-left: 37px; font-size: 12px; }
+    .search-mark { position: absolute; top: 50%; left: 13px; width: 13px; height: 13px; transform: translateY(-60%); border: 1.5px solid #718077; border-radius: 50%; }
+    .search-mark::after { position: absolute; right: -5px; bottom: -3px; width: 6px; height: 1.5px; transform: rotate(45deg); background: #718077; content: ""; }
+    .received-count { color: var(--muted); font-family: var(--mono); font-size: 10px; }
+    .received-list { display: grid; gap: 9px; }
+    .received-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px; border: 1px solid #d5dacd; border-radius: 6px; background: var(--white); }
+    .received-primary { min-width: 0; }
+    .received-plate { display: block; overflow: hidden; font-family: var(--mono); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .received-client { display: block; overflow: hidden; margin-top: 3px; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .received-meta { display: block; margin-top: 8px; color: #7a857e; font-family: var(--mono); font-size: 9px; }
+    .received-item .button { min-height: 39px; padding-inline: 11px; font-size: 11px; }
+    .empty-state { display: grid; justify-items: center; padding: 34px 18px; border: 1px dashed #c5cdc1; border-radius: 6px; background: #fffefa99; text-align: center; }
+    .empty-mark { display: grid; width: 42px; height: 42px; margin-bottom: 12px; place-items: center; border: 1px solid #cad2c8; border-radius: 13px 5px 13px 5px; color: var(--green); font-family: var(--mono); font-size: 15px; }
+    .empty-state strong { font-size: 13px; }
+    .empty-state p { max-width: 330px; margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .gallery-panel { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .gallery-heading { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+    .gallery-heading h2 { margin: 0; font-size: 17px; }
+    .gallery-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .gallery-tools { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 15px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .photo-tile { min-width: 0; overflow: hidden; border: 1px solid #d2d8cd; border-radius: 5px; background: var(--white); }
+    .photo-link { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #e4e6dc; color: var(--muted); text-decoration: none; }
+    .photo-link img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 180ms ease; }
+    .photo-link:hover img { transform: scale(1.025); }
+    .photo-placeholder { display: grid; width: 100%; height: 100%; place-items: center; padding: 10px; color: #7c867e; font-size: 10px; text-align: center; }
+    .photo-number { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 8px; font-family: var(--mono); font-size: 9px; }
+    .photo-number span:last-child { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .video-block { margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .video-block h3 { margin: 0 0 9px; font-size: 14px; }
+    .video-player, .video-empty { display: block; width: 100%; max-height: 480px; aspect-ratio: 16 / 9; border-radius: 5px; background: #17211e; }
+    .video-empty { display: grid; place-items: center; padding: 20px; color: #dce5d8; font-size: 11px; text-align: center; }
+    .integration-note { margin: 19px 0 0; padding: 12px 13px; border-left: 3px solid var(--amber); background: #fffefa; color: #536057; font-size: 10px; line-height: 1.5; }
+    .page-footer { margin-top: 27px; color: #78827b; font-size: 10px; text-align: center; }
+
+    @media (min-width: 680px) {
+      .page-shell { padding-inline: 32px; }
+      .topbar { min-height: 76px; }
+      main { padding-top: 36px; }
+      .page-heading { margin-bottom: 27px; }
+      .tabs { display: inline-flex; min-width: 438px; }
+      .tab { flex: 1; }
+      .panel { max-width: 880px; margin-top: 20px; }
+      .form-grid { grid-template-columns: 1fr 1fr; gap: 17px; }
+      .link-output { margin-top: 24px; padding-top: 21px; }
+      .actions { grid-template-columns: auto auto; justify-content: start; }
+      .actions .button { min-width: 172px; }
+      .received-toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+      .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .page-footer { text-align: right; }
+    }
+    @media (min-width: 980px) {
+      .gallery-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./painel.html" aria-label="Painel de autovistorias">
+        <span class="brand-mark" aria-hidden="true">AV</span>
+        <span>Autovistoria</span>
+      </a>
+      <span class="account-label"><span class="account-dot" aria-hidden="true"></span> Painel do consultor</span>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Central de vistorias</p>
+          <h1>Vistorias veiculares</h1>
+        </div>
+        <p class="heading-note">Crie um link individual ou consulte os registros recebidos.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Seções do painel">
+        <button class="tab" id="tab-link" role="tab" type="button" aria-selected="true" aria-controls="panel-link">Gerar Novo Link</button>
+        <button class="tab" id="tab-received" role="tab" type="button" aria-selected="false" aria-controls="panel-received">Vistorias Recebidas</button>
+      </div>
+
+      <section class="panel" id="panel-link" role="tabpanel" aria-labelledby="tab-link">
+        <div class="section-heading">
+          <div>
+            <h2>Dados do veículo</h2>
+            <p>O link é atualizado enquanto você preenche.</p>
+          </div>
+        </div>
+        <form id="link-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="client-input">Nome do Cliente</label>
+              <input id="client-input" name="cliente" type="text" autocomplete="name" placeholder="Ex.: Joao Silva" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="plate-input">Placa do Veículo</label>
+              <input id="plate-input" name="placa" type="text" autocomplete="off" placeholder="Ex.: ABC1234" maxlength="8" autocapitalize="characters" required>
+              <span class="field-note">Informe a placa com 7 caracteres.</span>
+            </div>
+          </div>
+          <div class="link-output">
+            <label class="output-label" for="link-value">Link da autovistoria</label>
+            <output class="link-value" id="link-value" aria-live="polite">Preencha o nome e a placa para gerar o link.</output>
+            <div class="actions">
+              <button class="button button-dark" id="copy-button" type="button" disabled><span class="button-icon" aria-hidden="true">↗</span> Copiar Link</button>
+              <button class="button button-whatsapp" id="whatsapp-button" type="button" disabled><span class="button-icon" aria-hidden="true">◉</span> Enviar no WhatsApp</button>
+            </div>
+            <p class="status" id="link-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="panel-received" role="tabpanel" aria-labelledby="tab-received" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Vistorias recebidas</h2>
+            <p>Pesquise por placa ou nome do cliente.</p>
+          </div>
+          <button class="button button-light button-small" id="refresh-button" type="button" aria-label="Atualizar lista de vistorias">↻ Atualizar</button>
+        </div>
+        <div class="received-toolbar">
+          <label class="search-wrap">
+            <span class="search-mark" aria-hidden="true"></span>
+            <input class="search-input" id="search-input" type="search" placeholder="Buscar por placa ou cliente" aria-label="Buscar por placa ou cliente">
+          </label>
+          <span class="received-count" id="received-count">0 vistorias</span>
+        </div>
+        <div class="received-list" id="received-list"></div>
+        <div class="gallery-panel" id="gallery-panel" hidden>
+          <div class="gallery-heading">
+            <div>
+              <h2 id="gallery-title">Arquivos da vistoria</h2>
+              <p id="gallery-subtitle"></p>
+            </div>
+          </div>
+          <div class="gallery-tools">
+            <button class="button button-dark button-small" id="download-zip-button" type="button"><span class="button-icon" aria-hidden="true">↓</span> Baixar Todas as Fotos (ZIP)</button>
+          </div>
+          <p class="status" id="download-status" role="status" aria-live="polite"></p>
+          <div class="gallery-grid" id="gallery-grid"></div>
+          <div class="video-block" id="video-block"></div>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <span class="empty-mark" aria-hidden="true">26+</span>
+          <strong id="empty-title">Nenhuma vistoria recebida ainda</strong>
+          <p id="empty-copy">As vistorias aparecerão aqui assim que os arquivos forem enviados para o bucket de armazenamento.</p>
+        </div>
+        <p class="integration-note">As capturas aprovadas são carregadas diretamente do bucket público de vistorias.</p>
+      </section>
+    </main>
+    <footer class="page-footer">Autovistoria · Painel do consultor</footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const SUPABASE_URL = 'https://nrxjuvwxojieaxthsgdk.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_L5jTOwVtFG0mMJj4uvRucg_bCJ5RjfH';
+      const SUPABASE_BUCKET = 'vistorias';
+      const supabaseClient = window.supabaseClient || window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const elemento = (id) => document.getElementById(id);
+      const ui = {
+        tabs: [elemento('tab-link'), elemento('tab-received')],
+        panels: [elemento('panel-link'), elemento('panel-received')],
+        clientInput: elemento('client-input'), plateInput: elemento('plate-input'), linkValue: elemento('link-value'),
+        copyButton: elemento('copy-button'), whatsappButton: elemento('whatsapp-button'), linkStatus: elemento('link-status'),
+        searchInput: elemento('search-input'), receivedCount: elemento('received-count'), receivedList: elemento('received-list'),
+        refreshButton: elemento('refresh-button'), emptyState: elemento('empty-state'), emptyTitle: elemento('empty-title'), emptyCopy: elemento('empty-copy'),
+        galleryPanel: elemento('gallery-panel'), galleryTitle: elemento('gallery-title'), gallerySubtitle: elemento('gallery-subtitle'),
+        galleryGrid: elemento('gallery-grid'), videoBlock: elemento('video-block'), downloadButton: elemento('download-zip-button'), downloadStatus: elemento('download-status')
+      };
+      let vistoriaSelecionada = null;
+      let vistorias = [];
+      let linkAtual = '';
+
+      function trocarAba(indice) {
+        ui.tabs.forEach((aba, posicao) => {
+          const selecionada = posicao === indice;
+          aba.setAttribute('aria-selected', String(selecionada));
+          aba.tabIndex = selecionada ? 0 : -1;
+          ui.panels[posicao].hidden = !selecionada;
+        });
+        if (indice === 1) carregarVistorias();
+      }
+
+      function criarLink() {
+        const cliente = ui.clientInput.value.trim();
+        const placa = ui.plateInput.value.trim().toUpperCase().replace(/\s/g, '');
+        ui.plateInput.value = placa;
+        const placaValida = /^[A-Z0-9]{7}$/.test(placa);
+        const base = new URL('./index.html', window.location.href);
+        base.searchParams.set('placa', placa);
+        base.searchParams.set('cliente', cliente);
+        linkAtual = cliente && placaValida ? base.href : '';
+        ui.linkValue.textContent = linkAtual || 'Preencha um nome e uma placa válida para gerar o link.';
+        ui.copyButton.disabled = !linkAtual;
+        ui.whatsappButton.disabled = !linkAtual;
+        ui.linkStatus.textContent = '';
+        ui.linkStatus.classList.remove('error');
+      }
+
+      async function copiarLink() {
+        if (!linkAtual) return;
+        try {
+          await navigator.clipboard.writeText(linkAtual);
+          ui.linkStatus.textContent = 'Link copiado. Já pode enviar ao cliente.';
+          ui.linkStatus.classList.remove('error');
+        } catch (erro) {
+          const temporario = document.createElement('textarea');
+          temporario.value = linkAtual;
+          temporario.setAttribute('readonly', '');
+          temporario.style.position = 'fixed';
+          temporario.style.opacity = '0';
+          document.body.append(temporario);
+          temporario.select();
+          const copiado = document.execCommand('copy');
+          temporario.remove();
+          ui.linkStatus.textContent = copiado ? 'Link copiado. Já pode enviar ao cliente.' : 'Não foi possível copiar. Selecione e copie o link manualmente.';
+          ui.linkStatus.classList.toggle('error', !copiado);
+        }
+      }
+
+      function abrirWhatsApp() {
+        if (!linkAtual) return;
+        const cliente = ui.clientInput.value.trim();
+        const mensagem = `Olá, ${cliente}! Para fazer a autovistoria do seu veículo (${ui.plateInput.value}), abra este link e siga as etapas na tela: ${linkAtual}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(mensagem)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      async function carregarDados() {
+        if (!supabaseClient) throw new Error('A biblioteca Supabase não carregou. Verifique a conexão e atualize a página.');
+
+        async function listarTudo(caminho) {
+          const encontrados = [];
+          const limite = 1000;
+          for (let offset = 0; ; offset += limite) {
+            const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).list(caminho, {
+              limit: limite, offset, sortBy: { column: 'name', order: 'asc' }
+            });
+            if (error) throw error;
+            encontrados.push(...(data || []));
+            if (!data || data.length < limite) break;
+          }
+          return encontrados;
+        }
+
+        const raiz = await listarTudo('');
+        const pastas = raiz.filter((item) => !item.id && item.name && !item.name.startsWith('.'));
+        return Promise.all(pastas.map(async (pasta) => {
+          const caminhoPasta = pasta.name;
+          const itens = await listarTudo(caminhoPasta);
+          const arquivos = itens.filter((item) => item.id && item.name);
+          const mapaFotos = new Map();
+          let caminhoVideo = '';
+          for (const arquivo of arquivos) {
+            const caminho = `${caminhoPasta}/${arquivo.name}`;
+            const numero = Number(arquivo.name.match(/^(\d{2})_/)?.[1]);
+            if (numero >= 1 && numero <= 26 && /\.(jpe?g|png|webp)$/i.test(arquivo.name)) {
+              mapaFotos.set(numero, {
+                numero,
+                nome: arquivo.name.replace(/^\d{2}_/, '').replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+                storagePath: caminho,
+                url: supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(caminho).data.publicUrl
+              });
+            }
+            if (numero === 27 && /^27_video\./i.test(arquivo.name)) caminhoVideo = caminho;
+          }
+
+          let metadados = {};
+          if (arquivos.some((arquivo) => arquivo.name === 'dados.json')) {
+            const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).download(`${caminhoPasta}/dados.json`);
+            if (!error && data) {
+              try { metadados = JSON.parse(await data.text()); } catch (erro) { metadados = {}; }
+            }
+          }
+          const videoUrl = caminhoVideo
+            ? supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(caminhoVideo).data.publicUrl
+            : '';
+          return {
+            id: caminhoPasta,
+            placa: String(metadados.placa || caminhoPasta).toUpperCase(),
+            cliente: String(metadados.cliente || 'Cliente sem nome'),
+            enviadaEm: metadados.data || metadados.enviadaEm || '',
+            fotos: Array.from({ length: 26 }, (_, indice) => mapaFotos.get(indice + 1) || {
+              numero: indice + 1, nome: `Foto ${String(indice + 1).padStart(2, '0')}`, url: '', storagePath: '', blob: null
+            }),
+            videoUrl,
+            videoPath: caminhoVideo
+          };
+        }));
+      }
+
+      async function carregarVistorias() {
+        ui.refreshButton.disabled = true;
+        ui.refreshButton.textContent = 'Atualizando…';
+        ui.emptyState.hidden = false;
+        ui.emptyTitle.textContent = 'Carregando vistorias…';
+        ui.emptyCopy.textContent = 'Buscando os registros recebidos.';
+        try {
+          vistorias = await carregarDados();
+          renderizarLista();
+        } catch (erro) {
+          ui.emptyState.hidden = false;
+          ui.emptyTitle.textContent = 'Não foi possível carregar as vistorias';
+          ui.emptyCopy.textContent = erro.message || 'Verifique a conexão e tente atualizar novamente.';
+          ui.receivedList.replaceChildren();
+        } finally {
+          ui.refreshButton.disabled = false;
+          ui.refreshButton.textContent = '↻ Atualizar';
+        }
+      }
+
+      function formatarData(valor) {
+        if (!valor) return 'Data não informada';
+        const data = new Date(valor);
+        return Number.isNaN(data.getTime()) ? 'Data não informada' : data.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      }
+
+      function renderizarLista() {
+        const filtro = ui.searchInput.value.trim().toLocaleLowerCase('pt-BR');
+        const filtradas = vistorias.filter((vistoria) => `${vistoria.placa} ${vistoria.cliente}`.toLocaleLowerCase('pt-BR').includes(filtro));
+        ui.receivedCount.textContent = `${filtradas.length} ${filtradas.length === 1 ? 'vistoria' : 'vistorias'}`;
+        ui.receivedList.replaceChildren();
+        ui.emptyState.hidden = filtradas.length > 0;
+        if (vistorias.length && !filtradas.length) {
+          ui.emptyTitle.textContent = 'Nenhum resultado para esta busca';
+          ui.emptyCopy.textContent = 'Tente outra placa ou nome de cliente.';
+        } else if (!vistorias.length) {
+          ui.emptyTitle.textContent = 'Nenhuma vistoria recebida ainda';
+          ui.emptyCopy.textContent = 'As vistorias aparecerão aqui assim que os arquivos forem enviados para o bucket de armazenamento.';
+        }
+        filtradas.forEach((vistoria) => {
+          const item = document.createElement('article');
+          item.className = 'received-item';
+          const dados = document.createElement('div');
+          dados.className = 'received-primary';
+          const placa = document.createElement('strong');
+          placa.className = 'received-plate';
+          placa.textContent = vistoria.placa || 'Placa não informada';
+          const cliente = document.createElement('span');
+          cliente.className = 'received-client';
+          cliente.textContent = vistoria.cliente;
+          const data = document.createElement('span');
+          data.className = 'received-meta';
+          data.textContent = formatarData(vistoria.enviadaEm);
+          dados.append(placa, cliente, data);
+          const abrir = document.createElement('button');
+          abrir.className = 'button button-light';
+          abrir.type = 'button';
+          abrir.textContent = 'Ver arquivos';
+          abrir.addEventListener('click', () => selecionarVistoria(vistoria));
+          item.append(dados, abrir);
+          ui.receivedList.append(item);
+        });
+      }
+
+      function selecionarVistoria(vistoria) {
+        vistoriaSelecionada = vistoria;
+        ui.galleryTitle.textContent = `${vistoria.placa || 'Sem placa'} · ${vistoria.cliente}`;
+        ui.gallerySubtitle.textContent = `26 fotos e vídeo · ${formatarData(vistoria.enviadaEm)}`;
+        ui.galleryPanel.hidden = false;
+        ui.downloadStatus.textContent = '';
+        renderizarGaleria(vistoria);
+        ui.galleryPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function renderizarGaleria(vistoria) {
+        ui.galleryGrid.replaceChildren();
+        vistoria.fotos.forEach((foto) => {
+          const tile = document.createElement('article');
+          tile.className = 'photo-tile';
+          const link = document.createElement('a');
+          link.className = 'photo-link';
+          if (foto.url) {
+            link.href = foto.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.setAttribute('aria-label', `Abrir foto ${foto.numero}: ${foto.nome}`);
+            const imagem = document.createElement('img');
+            imagem.src = foto.url;
+            imagem.alt = `Foto ${foto.numero}: ${foto.nome}`;
+            imagem.loading = 'lazy';
+            imagem.onerror = () => {
+              imagem.remove();
+              const placeholder = document.createElement('span');
+              placeholder.className = 'photo-placeholder';
+              placeholder.textContent = 'Imagem indisponível';
+              link.append(placeholder);
+            };
+            link.append(imagem);
+          } else {
+            link.href = '#';
+            link.addEventListener('click', (evento) => evento.preventDefault());
+            const placeholder = document.createElement('span');
+            placeholder.className = 'photo-placeholder';
+            placeholder.textContent = 'Aguardando envio';
+            link.append(placeholder);
+          }
+          const legenda = document.createElement('div');
+          legenda.className = 'photo-number';
+          const numero = document.createElement('strong');
+          numero.textContent = String(foto.numero).padStart(2, '0');
+          const nome = document.createElement('span');
+          nome.textContent = foto.nome;
+          legenda.append(numero, nome);
+          tile.append(link, legenda);
+          ui.galleryGrid.append(tile);
+        });
+
+        ui.videoBlock.replaceChildren();
+        const titulo = document.createElement('h3');
+        titulo.textContent = 'Vídeo 27 · Vistoria completa';
+        ui.videoBlock.append(titulo);
+        if (vistoria.videoUrl) {
+          const video = document.createElement('video');
+          video.className = 'video-player';
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          video.src = vistoria.videoUrl;
+          video.setAttribute('aria-label', `Vídeo da vistoria de ${vistoria.placa}`);
+          ui.videoBlock.append(video);
+        } else {
+          const vazio = document.createElement('div');
+          vazio.className = 'video-empty';
+          vazio.textContent = 'O vídeo da vistoria aparecerá aqui quando for recebido.';
+          ui.videoBlock.append(vazio);
+        }
+      }
+
+      function nomeSeguro(valor) {
+        return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'vistoria';
+      }
+
+      async function baixarFotosZip() {
+        if (!vistoriaSelecionada) return;
+        if (!window.JSZip) {
+          ui.downloadStatus.textContent = 'A biblioteca ZIP não carregou. Verifique a conexão e tente novamente.';
+          ui.downloadStatus.classList.add('error');
+          return;
+        }
+        const fotosDisponiveis = vistoriaSelecionada.fotos.filter((foto) => foto.storagePath || foto.blob);
+        if (!fotosDisponiveis.length) {
+          ui.downloadStatus.textContent = 'Ainda não há fotos recebidas para baixar.';
+          ui.downloadStatus.classList.add('error');
+          return;
+        }
+        ui.downloadButton.disabled = true;
+        ui.downloadButton.textContent = 'Preparando arquivo…';
+        ui.downloadStatus.classList.remove('error');
+        ui.downloadStatus.textContent = `Preparando ${fotosDisponiveis.length} fotos…`;
+        try {
+          const zip = new JSZip();
+          const pasta = zip.folder(nomeSeguro(vistoriaSelecionada.placa || vistoriaSelecionada.cliente));
+          const resultados = await Promise.all(fotosDisponiveis.map(async (foto) => {
+            if (foto.blob) return { foto, blob: foto.blob };
+            const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).download(foto.storagePath);
+            if (error) throw new Error(`Não foi possível baixar a foto ${foto.numero}: ${error.message}`);
+            return { foto, blob: data };
+          }));
+          resultados.forEach(({ foto, blob }) => {
+            const extensao = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').split(';')[0];
+            const numero = String(foto.numero).padStart(2, '0');
+            pasta.file(`${numero}_${nomeSeguro(foto.nome)}.${extensao}`, blob);
+          });
+          const arquivo = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 4 } });
+          const url = URL.createObjectURL(arquivo);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${nomeSeguro(vistoriaSelecionada.placa || vistoriaSelecionada.cliente)}_fotos.zip`;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+          ui.downloadStatus.textContent = `Arquivo ZIP pronto com ${resultados.length} fotos.`;
+        } catch (erro) {
+          ui.downloadStatus.textContent = erro.message || 'Falha ao criar o arquivo ZIP. Tente novamente.';
+          ui.downloadStatus.classList.add('error');
+        } finally {
+          ui.downloadButton.disabled = false;
+          ui.downloadButton.innerHTML = '<span class="button-icon" aria-hidden="true">↓</span> Baixar Todas as Fotos (ZIP)';
+        }
+      }
+
+      ui.tabs.forEach((aba, indice) => aba.addEventListener('click', () => trocarAba(indice)));
+      ui.tabs.forEach((aba, indice) => aba.addEventListener('keydown', (evento) => {
+        if (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') {
+          evento.preventDefault();
+          const proximaAba = (indice + (evento.key === 'ArrowRight' ? 1 : -1) + ui.tabs.length) % ui.tabs.length;
+          trocarAba(proximaAba);
+          ui.tabs[proximaAba].focus();
+        }
+      }));
+      ui.clientInput.addEventListener('input', criarLink);
+      ui.plateInput.addEventListener('input', criarLink);
+      ui.copyButton.addEventListener('click', copiarLink);
+      ui.whatsappButton.addEventListener('click', abrirWhatsApp);
+      ui.searchInput.addEventListener('input', renderizarLista);
+      ui.refreshButton.addEventListener('click', carregarVistorias);
+      ui.downloadButton.addEventListener('click', baixarFotosZip);
+      ui.linkForm = elemento('link-form');
+      ui.linkForm.addEventListener('submit', (evento) => evento.preventDefault());
+
+      trocarAba(0);
+    })();
+  </script>
+</body>
+</html>
