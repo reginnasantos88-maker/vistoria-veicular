@@ -444,7 +444,7 @@
         ui.previous.disabled = etapaAtual === 0 || gravando || envioEmAndamento;
         ui.next.hidden = !captura || gravando;
         ui.next.disabled = !captura || !captura.valida || gravando || envioEmAndamento;
-        ui.guideSvg.hidden = !temCamera || emRevisao || etapa().id === 27;
+        ui.guideSvg.hidden = !temCamera || emRevisao || etapa().id === 1 || etapa().id === 27;
         ui.videoBanner.hidden = !temCamera || emRevisao || etapa().id !== 27;
         ui.cameraStage.classList.toggle('recording-video', gravando && etapaVideo);
         ui.cameraSwitch.disabled = gravando;
@@ -551,14 +551,6 @@
 
         let desenho = '';
         switch (etapa().id) {
-          case 1: {
-            const rostoX = largura * .25, rostoY = altura * .48;
-            desenho = [
-              `<ellipse class="guide-solid" cx="${rostoX}" cy="${rostoY}" rx="${largura * .18}" ry="${altura * .27}"/>`,
-              retangulo(largura * .55, altura * .39, largura * .36, altura * .22, 8)
-            ].join('');
-            break;
-          }
           case 2: desenho = carFrontal(false); break;
           case 3: desenho = carFrontal(true); break;
           case 4: case 5: desenho = carroLateral(); break;

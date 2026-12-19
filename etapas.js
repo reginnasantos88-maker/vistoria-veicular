@@ -2,7 +2,7 @@ const ETAPAS_VISTORIA = [
   {
     id: 1,
     titulo: 'Selfie com o Veículo na traseira mostrando rosto e placa',
-    instrucao: 'Fique atrás do veículo e tire uma foto mostrando seu rosto e a placa.',
+    instrucao: 'Segure o celular EM PÉ e faça uma selfie pegando seu rosto, a frente do carro e a placa (ou use o botão Virar Câmera se outra pessoa for tirar).',
     tipo: 'foto',
     orientacao: 'vertical'
   },
