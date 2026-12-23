@@ -643,7 +643,7 @@
         ui.cameraError.textContent = 'Aguardando permissão para usar a câmera…';
         try {
           const videoIdeal = modoVistoria === 'video'
-            ? { width: { ideal: 1080 }, height: { ideal: 1920 } }
+            ? { width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 24 } }
             : { width: { ideal: 1920 }, height: { ideal: 1080 } };
           const novoStream = await navigator.mediaDevices.getUserMedia({
             audio: false,
@@ -824,7 +824,7 @@
           return;
         }
         try {
-          gravador = mimeType ? new MediaRecorder(streamAtual, { mimeType }) : new MediaRecorder(streamAtual);
+          gravador = new MediaRecorder(streamAtual, { mimeType, videoBitsPerSecond: 1500000 });
         } catch (erro) {
           ui.cameraError.textContent = 'Este navegador não conseguiu iniciar a gravação de vídeo.';
           return;
@@ -887,6 +887,9 @@
         if (!placaPasta) throw new Error('A placa informada no link está inválida. Peça ao consultor um link atualizado.');
 
         const eVideo = captura.tipo === 'video';
+        if (eVideo && captura.blob.size > 48 * 1024 * 1024) {
+          throw new Error('O vídeo ultrapassa o limite de 48 MB. Grave um vídeo mais curto (até 35 segundos) ou em uma resolução menor antes de enviar.');
+        }
         const numero = String(idEtapa).padStart(2, '0');
         const nomeBase = eVideo ? 'video' : NOMES_ARQUIVOS[idEtapa - 1];
         if (eVideo && captura.mimeType !== 'video/mp4') throw new Error('O vídeo precisa estar no formato MP4.');
