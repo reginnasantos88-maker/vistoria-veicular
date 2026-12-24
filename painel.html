@@ -115,6 +115,9 @@
     .photo-placeholder { display: grid; width: 100%; height: 100%; place-items: center; padding: 10px; color: #7c867e; font-size: 10px; text-align: center; }
     .photo-number { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 8px; font-family: var(--mono); font-size: 9px; }
     .photo-number span:last-child { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .asset-download { width: calc(100% - 16px); min-height: 34px; margin: 0 8px 8px; }
+    .button-danger { background: #b42318; color: white; }
+    .button-danger:hover:not(:disabled) { background: #8f1c13; }
     .video-block { margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
     .video-block h3 { margin: 0 0 9px; font-size: 14px; }
     .video-player, .video-empty { display: block; width: 100%; max-height: 480px; aspect-ratio: 16 / 9; border-radius: 5px; background: #17211e; }
@@ -216,6 +219,7 @@
           <span class="received-count" id="received-count">0 vistorias</span>
         </div>
         <div class="received-list" id="received-list"></div>
+        <p class="status" id="download-status" role="status" aria-live="polite"></p>
         <div class="gallery-panel" id="gallery-panel" hidden>
           <div class="gallery-heading">
             <div>
@@ -225,8 +229,9 @@
           </div>
           <div class="gallery-tools">
             <button class="button button-dark button-small" id="download-zip-button" type="button"><span class="button-icon" aria-hidden="true">↓</span> Baixar Todas as Fotos (ZIP)</button>
+            <button class="button button-light button-small" id="download-loose-button" type="button"><span class="button-icon" aria-hidden="true">↓</span> Baixar Todas Soltas (Sem ZIP)</button>
+            <button class="button button-danger button-small" id="delete-inspection-button" type="button">Excluir Vistoria</button>
           </div>
-          <p class="status" id="download-status" role="status" aria-live="polite"></p>
           <div class="gallery-grid" id="gallery-grid"></div>
           <div class="video-block" id="video-block"></div>
         </div>
@@ -258,7 +263,8 @@
         searchInput: elemento('search-input'), receivedCount: elemento('received-count'), receivedList: elemento('received-list'),
         refreshButton: elemento('refresh-button'), emptyState: elemento('empty-state'), emptyTitle: elemento('empty-title'), emptyCopy: elemento('empty-copy'),
         galleryPanel: elemento('gallery-panel'), galleryTitle: elemento('gallery-title'), gallerySubtitle: elemento('gallery-subtitle'),
-        galleryGrid: elemento('gallery-grid'), videoBlock: elemento('video-block'), downloadButton: elemento('download-zip-button'), downloadStatus: elemento('download-status')
+        galleryGrid: elemento('gallery-grid'), videoBlock: elemento('video-block'), downloadButton: elemento('download-zip-button'),
+        looseDownloadButton: elemento('download-loose-button'), deleteInspectionButton: elemento('delete-inspection-button'), downloadStatus: elemento('download-status')
       };
       let vistoriaSelecionada = null;
       let vistorias = [];
@@ -318,23 +324,22 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(mensagem)}`, '_blank', 'noopener,noreferrer');
       }
 
+      async function listarTudo(caminho) {
+        const encontrados = [];
+        const limite = 1000;
+        for (let offset = 0; ; offset += limite) {
+          const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).list(caminho, {
+            limit: limite, offset, sortBy: { column: 'name', order: 'asc' }
+          });
+          if (error) throw error;
+          encontrados.push(...(data || []));
+          if (!data || data.length < limite) break;
+        }
+        return encontrados;
+      }
+
       async function carregarDados() {
         if (!supabaseClient) throw new Error('A biblioteca Supabase não carregou. Verifique a conexão e atualize a página.');
-
-        async function listarTudo(caminho) {
-          const encontrados = [];
-          const limite = 1000;
-          for (let offset = 0; ; offset += limite) {
-            const { data, error } = await supabaseClient.storage.from(SUPABASE_BUCKET).list(caminho, {
-              limit: limite, offset, sortBy: { column: 'name', order: 'asc' }
-            });
-            if (error) throw error;
-            encontrados.push(...(data || []));
-            if (!data || data.length < limite) break;
-          }
-          return encontrados;
-        }
-
         const raiz = await listarTudo('');
         const pastas = raiz.filter((item) => !item.id && item.name && !item.name.startsWith('.'));
         return Promise.all(pastas.map(async (pasta) => {
@@ -495,6 +500,10 @@
           nome.textContent = foto.nome;
           legenda.append(numero, nome);
           tile.append(link, legenda);
+          if (foto.storagePath) {
+            const baixar = criarBotaoDownload(foto.storagePath, `Baixar foto ${foto.numero}`);
+            tile.append(baixar);
+          }
           ui.galleryGrid.append(tile);
         });
 
@@ -511,6 +520,7 @@
           video.src = vistoria.videoUrl;
           video.setAttribute('aria-label', `Vídeo da vistoria de ${vistoria.placa}`);
           ui.videoBlock.append(video);
+          ui.videoBlock.append(criarBotaoDownload(vistoria.videoPath, 'Baixar vídeo'));
         } else {
           const vazio = document.createElement('div');
           vazio.className = 'video-empty';
@@ -521,6 +531,121 @@
 
       function nomeSeguro(valor) {
         return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'vistoria';
+      }
+
+      function criarBotaoDownload(storagePath, descricao) {
+        const botao = document.createElement('button');
+        botao.className = 'button button-light button-small asset-download';
+        botao.type = 'button';
+        botao.innerHTML = '<span class="button-icon" aria-hidden="true">↓</span> Baixar';
+        botao.setAttribute('aria-label', descricao);
+        botao.addEventListener('click', async () => {
+          botao.disabled = true;
+          ui.downloadStatus.classList.remove('error');
+          ui.downloadStatus.textContent = `Baixando ${descricao.toLocaleLowerCase('pt-BR')}…`;
+          try {
+            await baixarArquivo(storagePath);
+            ui.downloadStatus.textContent = `${descricao} iniciado.`;
+          } catch (erro) {
+            ui.downloadStatus.textContent = erro.message || `Falha ao ${descricao.toLocaleLowerCase('pt-BR')}.`;
+            ui.downloadStatus.classList.add('error');
+          } finally {
+            botao.disabled = false;
+          }
+        });
+        return botao;
+      }
+
+      async function baixarArquivo(storagePath) {
+        const url = supabaseClient.storage.from(SUPABASE_BUCKET).getPublicUrl(storagePath).data.publicUrl;
+        const resposta = await fetch(url);
+        if (!resposta.ok) throw new Error(`Não foi possível baixar ${storagePath.split('/').pop()}: HTTP ${resposta.status}.`);
+        const blob = await resposta.blob();
+        const urlBlob = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = urlBlob;
+        link.download = storagePath.split('/').pop();
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(urlBlob), 30000);
+      }
+
+      function aguardar(milisegundos) {
+        return new Promise((resolver) => window.setTimeout(resolver, milisegundos));
+      }
+
+      async function baixarArquivosSoltos() {
+        if (!vistoriaSelecionada) return;
+        const caminhos = vistoriaSelecionada.fotos.map((foto) => foto.storagePath).filter(Boolean);
+        if (vistoriaSelecionada.videoPath) caminhos.push(vistoriaSelecionada.videoPath);
+        if (!caminhos.length) {
+          ui.downloadStatus.textContent = 'Ainda não há arquivos recebidos para baixar.';
+          ui.downloadStatus.classList.add('error');
+          return;
+        }
+
+        ui.looseDownloadButton.disabled = true;
+        ui.downloadStatus.classList.remove('error');
+        const falhas = [];
+        try {
+          for (let indice = 0; indice < caminhos.length; indice += 1) {
+            ui.downloadStatus.textContent = `Baixando arquivo ${indice + 1} de ${caminhos.length}…`;
+            try {
+              await baixarArquivo(caminhos[indice]);
+            } catch (erro) {
+              falhas.push(`${caminhos[indice].split('/').pop()}: ${erro.message}`);
+            }
+            if (indice < caminhos.length - 1) await aguardar(400);
+          }
+          if (falhas.length) {
+            ui.downloadStatus.textContent = `${caminhos.length - falhas.length} arquivo(s) baixado(s); falha(s): ${falhas.join('; ')}`;
+            ui.downloadStatus.classList.add('error');
+          } else {
+            ui.downloadStatus.textContent = `${caminhos.length} arquivos individuais enviados para download.`;
+          }
+        } finally {
+          ui.looseDownloadButton.disabled = false;
+        }
+      }
+
+      async function listarArquivosDaPasta(caminho) {
+        const itens = await listarTudo(caminho);
+        const arquivos = [];
+        for (const item of itens) {
+          if (!item.name) continue;
+          const caminhoItem = `${caminho}/${item.name}`;
+          if (item.id) arquivos.push(caminhoItem);
+          else if (item.name && !item.name.startsWith('.')) arquivos.push(...await listarArquivosDaPasta(caminhoItem));
+        }
+        return arquivos;
+      }
+
+      async function excluirVistoria() {
+        if (!vistoriaSelecionada) return;
+        const vistoria = vistoriaSelecionada;
+        if (!window.confirm(`Excluir todos os arquivos da vistoria de ${vistoria.placa}? Esta ação não pode ser desfeita.`)) return;
+
+        ui.deleteInspectionButton.disabled = true;
+        ui.downloadStatus.classList.remove('error');
+        ui.downloadStatus.textContent = 'Localizando arquivos da vistoria…';
+        try {
+          const caminhos = await listarArquivosDaPasta(vistoria.id);
+          for (let indice = 0; indice < caminhos.length; indice += 100) {
+            const { error } = await supabaseClient.storage.from(SUPABASE_BUCKET).remove(caminhos.slice(indice, indice + 100));
+            if (error) throw error;
+          }
+          vistorias = vistorias.filter((item) => item.id !== vistoria.id);
+          vistoriaSelecionada = null;
+          ui.galleryPanel.hidden = true;
+          ui.downloadStatus.textContent = `${caminhos.length} arquivo(s) da vistoria de ${vistoria.placa} excluído(s).`;
+          renderizarLista();
+        } catch (erro) {
+          ui.downloadStatus.textContent = erro.message || 'Falha ao excluir os arquivos da vistoria.';
+          ui.downloadStatus.classList.add('error');
+        } finally {
+          ui.deleteInspectionButton.disabled = false;
+        }
       }
 
       async function baixarFotosZip() {
@@ -589,6 +714,8 @@
       ui.searchInput.addEventListener('input', renderizarLista);
       ui.refreshButton.addEventListener('click', carregarVistorias);
       ui.downloadButton.addEventListener('click', baixarFotosZip);
+      ui.looseDownloadButton.addEventListener('click', baixarArquivosSoltos);
+      ui.deleteInspectionButton.addEventListener('click', excluirVistoria);
       ui.linkForm = elemento('link-form');
       ui.linkForm.addEventListener('submit', (evento) => evento.preventDefault());
 

@@ -383,6 +383,7 @@
       ];
       const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const etapas = ETAPAS_VISTORIA;
+      const DURACAO_MAXIMA_VIDEO_SEGUNDOS = 210;
       const roteiroVideo = [
         { limite: 6, titulo: 'Passo 1/4: Dentro do carro, filme bem de perto a quilometragem no painel.' },
         { limite: 18, titulo: 'Passo 2/4: Saia do carro, afaste-se 1 metro e caminhe devagar dando a volta: lateral esquerda -> traseira -> lateral direita -> frente.' },
@@ -429,6 +430,7 @@
       let gravador = null;
       let partesVideo = [];
       let intervaloGravacao = null;
+      let timeoutGravacao = null;
       let instanteInicio = 0;
       let orientacaoCorreta = false;
       let envioEmAndamento = false;
@@ -837,10 +839,12 @@
           ui.cameraError.textContent = 'A gravação foi interrompida. Tente novamente.';
           fluxoCaptura = 'live';
           clearInterval(intervaloGravacao);
+          clearTimeout(timeoutGravacao);
           atualizarBotoes();
         };
         gravador.onstop = () => {
           clearInterval(intervaloGravacao);
+          clearTimeout(timeoutGravacao);
           ui.recordingTimer.textContent = formatoTempo(Math.floor((Date.now() - instanteInicio) / 1000));
           const mimeGravado = gravador.mimeType || '';
           const mp4Valido = mimeGravado.toLowerCase().startsWith('video/mp4');
@@ -866,14 +870,20 @@
         ui.recordingTimer.textContent = '00:00';
         intervaloGravacao = window.setInterval(() => {
           const segundos = Math.floor((Date.now() - instanteInicio) / 1000);
-          ui.recordingTimer.textContent = formatoTempo(segundos);
-          atualizarRoteiro(segundos);
+          const tempoDecorrido = Math.min(segundos, DURACAO_MAXIMA_VIDEO_SEGUNDOS);
+          ui.recordingTimer.textContent = formatoTempo(tempoDecorrido);
+          atualizarRoteiro(tempoDecorrido);
+          if (segundos >= DURACAO_MAXIMA_VIDEO_SEGUNDOS) encerrarGravacao();
         }, 250);
+        timeoutGravacao = window.setTimeout(encerrarGravacao, DURACAO_MAXIMA_VIDEO_SEGUNDOS * 1000);
         atualizarBotoes();
       }
 
       function encerrarGravacao() {
-        if (gravador && gravador.state !== 'inactive') gravador.stop();
+        if (gravador && gravador.state !== 'inactive') {
+          clearTimeout(timeoutGravacao);
+          gravador.stop();
+        }
       }
 
       function caminhoSeguro(valor) {
@@ -888,7 +898,7 @@
 
         const eVideo = captura.tipo === 'video';
         if (eVideo && captura.blob.size > 48 * 1024 * 1024) {
-          throw new Error('O vídeo ultrapassa o limite de 48 MB. Grave um vídeo mais curto (até 35 segundos) ou em uma resolução menor antes de enviar.');
+          throw new Error('O vídeo ultrapassa o limite de 48 MB. Grave um vídeo mais curto (até 03:30) ou em uma resolução menor antes de enviar.');
         }
         const numero = String(idEtapa).padStart(2, '0');
         const nomeBase = eVideo ? 'video' : NOMES_ARQUIVOS[idEtapa - 1];
